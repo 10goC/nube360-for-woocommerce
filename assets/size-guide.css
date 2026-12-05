@@ -1,0 +1,33 @@
+.nube360-wc-size-guide__open {
+	cursor: pointer;
+}
+
+.nube360-wc-size-guide__dialog {
+	max-width: min(90vw, 900px);
+	max-height: 90vh;
+	padding: 1.5rem;
+	border: 0;
+	border-radius: 4px;
+	overflow: auto;
+}
+
+.nube360-wc-size-guide__dialog::backdrop {
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.nube360-wc-size-guide__dialog img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.nube360-wc-size-guide__close {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.5rem;
+	border: 0;
+	background: transparent;
+	font-size: 1.75rem;
+	line-height: 1;
+	cursor: pointer;
+}

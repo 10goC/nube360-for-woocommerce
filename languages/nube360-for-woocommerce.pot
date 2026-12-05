@@ -356,3 +356,42 @@ msgstr ""
 #: includes/Attributes.php
 msgid "The given attribute value does not exist."
 msgstr ""
+
+#: includes/SizeGuides.php:64
+msgid "Size guides"
+msgstr ""
+
+#: includes/SizeGuides.php:92
+msgid "The brand of the size guide does not exist."
+msgstr ""
+
+#: includes/SizeGuides.php:96
+msgid "The size guide needs at least one existing category."
+msgstr ""
+
+#: includes/SizeGuides.php:100
+msgid "The image of the size guide is required."
+msgstr ""
+
+#: includes/SizeGuides.php:115
+msgid "The size guide could not be saved."
+msgstr ""
+
+
+#: includes/SizeGuides.php:152
+msgid "The size guide does not exist."
+msgstr ""
+
+#: includes/SizeGuides.php:249 includes/SizeGuides.php:251
+msgid "Size guide"
+msgstr ""
+
+#: includes/SizeGuides.php:252
+msgid "Close"
+msgstr ""
+
+#. translators: 1: size guide id, 2: number of attempts
+#: includes/Images.php:560
+#, php-format
+msgid "No image could be downloaded for size guide %1$d after %2$d attempts."
+msgstr ""

@@ -74,6 +74,8 @@ class RestControllerTest extends TestCase {
 				'nube360/v1/products/(?P<id>\d+)'                           => array( 'GET', 'POST, PUT, PATCH' ),
 				'nube360/v1/products/(?P<id>\d+)/variants/(?P<variant_id>\d+)' => array( 'POST, PUT, PATCH', 'DELETE' ),
 				'nube360/v1/orders/(?P<id>\d+)'                             => array( 'GET' ),
+				'nube360/v1/size-guides'                                    => array( 'POST' ),
+				'nube360/v1/size-guides/(?P<id>\d+)'                        => array( 'DELETE' ),
 			),
 			$registered
 		);

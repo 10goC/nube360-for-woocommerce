@@ -77,6 +77,7 @@ final class Plugin {
 		new AttributeFilter();
 		new Images();
 		new TaxId();
+		( new SizeGuides() )->init_hooks();
 		new RestController();
 		new Webhooks();
 
