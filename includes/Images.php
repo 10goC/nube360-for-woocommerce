@@ -364,7 +364,19 @@ class Images {
 		if ( self::in_background() ) {
 			$args = array( $post_id, 1 );
 
-			if ( as_next_scheduled_action( self::SIZE_GUIDE_HOOK, $args, self::GROUP ) || as_enqueue_async_action( self::SIZE_GUIDE_HOOK, $args, self::GROUP ) ) {
+			// Only a pending action counts: a running one may have read the previous URL already.
+			$pending = as_get_scheduled_actions(
+				array(
+					'hook'     => self::SIZE_GUIDE_HOOK,
+					'args'     => $args,
+					'group'    => self::GROUP,
+					'status'   => ActionScheduler_Store::STATUS_PENDING,
+					'per_page' => 1,
+				),
+				'ids'
+			);
+
+			if ( ! empty( $pending ) || as_enqueue_async_action( self::SIZE_GUIDE_HOOK, $args, self::GROUP ) ) {
 				return;
 			}
 		}

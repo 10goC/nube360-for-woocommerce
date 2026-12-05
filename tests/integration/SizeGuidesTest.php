@@ -321,6 +321,37 @@ class SizeGuidesTest extends TestCase {
 		$this->assertSame( array( 'https://images.test/b.png' ), $this->downloads, 'The action reads the last wanted image.' );
 	}
 
+	public function test_a_new_image_sent_while_the_previous_one_downloads_is_queued() {
+		global $wpdb;
+		$this->enable_background_processing();
+		$brand   = $this->brand();
+		$shirt   = $this->category( 'Shirts' );
+		$id      = (int) $this->guides->sync( $brand, array( $shirt ), 'https://images.test/a.png' )['id'];
+		$running = $this->pending_downloads();
+		$this->assertCount( 1, $running );
+		$wpdb->update( $wpdb->actionscheduler_actions, array( 'status' => \ActionScheduler_Store::STATUS_RUNNING ), array( 'action_id' => reset( $running ) ) ); // phpcs:ignore
+
+		$this->guides->sync( $brand, array( $shirt ), 'https://images.test/b.png', $id );
+
+		$this->assertCount( 1, $this->pending_downloads(), 'The running download already read the old URL.' );
+	}
+
+	/**
+	 * Ids of the pending image downloads of size guides.
+	 *
+	 * @return array
+	 */
+	private function pending_downloads() {
+		return as_get_scheduled_actions(
+			array(
+				'hook'   => Images::SIZE_GUIDE_HOOK,
+				'group'  => Images::GROUP,
+				'status' => \ActionScheduler_Store::STATUS_PENDING,
+			),
+			'ids'
+		);
+	}
+
 	public function test_a_failed_download_keeps_the_old_image_and_is_retried_with_a_growing_wait() {
 		$brand = $this->brand();
 		$shirt = $this->category( 'Shirts' );
@@ -357,17 +388,25 @@ class SizeGuidesTest extends TestCase {
 
 	// Hooks and markup.
 
-	public function test_creating_the_class_does_not_register_hooks_again() {
+	public function test_the_plugin_registers_the_size_guide_hooks_exactly_once() {
 		global $wp_filter;
-		$count = function () use ( &$wp_filter ) {
-			return isset( $wp_filter['delete_product_cat'] ) ? count( $wp_filter['delete_product_cat']->callbacks[10] ?? array() ) : 0;
+		$registered = function () use ( &$wp_filter ) {
+			$count = 0;
+			foreach ( $wp_filter['delete_product_cat']->callbacks as $callbacks ) {
+				foreach ( $callbacks as $callback ) {
+					$function = $callback['function'];
+					if ( is_array( $function ) && $function[0] instanceof SizeGuides ) {
+						++$count;
+					}
+				}
+			}
+			return $count;
 		};
-		$before = $count();
+		$this->assertSame( 1, $registered(), 'Plugin calls init_hooks() once.' );
 
 		new SizeGuides();
-		new SizeGuides();
 
-		$this->assertSame( $before, $count(), 'The REST controller creates the class on each request.' );
+		$this->assertSame( 1, $registered(), 'The REST controller creates the class on each request.' );
 	}
 
 	public function test_two_shortcodes_of_the_same_guide_get_different_dialog_ids() {
