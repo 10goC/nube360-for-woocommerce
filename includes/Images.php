@@ -39,6 +39,18 @@ class Images {
 	const REPLACE_HOOK = 'nube360_wc_replace_images';
 
 	/**
+	 * Scheduled action hook that downloads the image of a size guide.
+	 */
+	const SIZE_GUIDE_HOOK = 'nube360_wc_assign_size_guide_image';
+
+	/**
+	 * Post meta with the image Nube360 wants a size guide to have (JSON
+	 * {url, name}). The action reads it when it runs, so a burst of changes
+	 * always ends with the last one.
+	 */
+	const META_WANTED_POST_IMAGE = '_nube360_wc_image_wanted';
+
+	/**
 	 * Product meta with the images Nube360 wants the product to have (JSON
 	 * {urls, names}). The replace action reads it when it runs, so a burst of
 	 * changes always ends with the last one, whatever the order they ran in.
@@ -71,6 +83,7 @@ class Images {
 	public function __construct() {
 		add_action( self::HOOK, array( $this, 'process' ), 10, 4 );
 		add_action( self::REPLACE_HOOK, array( $this, 'process_replace' ), 10, 1 );
+		add_action( self::SIZE_GUIDE_HOOK, array( $this, 'process_post_image' ), 10, 2 );
 
 		ImagesGuard::init();
 	}
@@ -274,6 +287,139 @@ class Images {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Replaces the featured image of a post with the one at $url. Same rules
+	 * as sync_term_image(): nothing is downloaded if the post already has
+	 * that image; an empty URL removes the image, but only if the plugin had
+	 * downloaded it.
+	 *
+	 * @param int    $post_id Post id.
+	 * @param string $url     Image URL, or empty to remove it.
+	 * @param string $name    File name for the downloaded image (optional).
+	 *
+	 * @return bool False if the download failed (the post is left as it was).
+	 */
+	public static function sync_post_image( $post_id, $url, $name = '' ) {
+		$url     = esc_url_raw( (string) $url );
+		$current = (int) get_post_thumbnail_id( $post_id );
+		$ours    = $current && self::is_ours( $current );
+
+		if ( '' === $url ) {
+			if ( $ours ) {
+				delete_post_thumbnail( $post_id );
+				self::delete_if_unused( $current );
+			}
+
+			return true;
+		}
+
+		if ( $current && self::is_image_at( $current, $url ) ) {
+			return true;
+		}
+
+		$attachment_id = self::sideload( $url, 0, $name );
+
+		if ( is_wp_error( $attachment_id ) ) {
+			self::log_failure( get_post_type( $post_id ), $post_id, get_the_title( $post_id ), $url, $attachment_id );
+
+			return false;
+		}
+
+		set_post_thumbnail( $post_id, (int) $attachment_id );
+
+		if ( $ours ) {
+			self::delete_if_unused( $current );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Asks for the image of a post (a size guide): the request that carries
+	 * the change answers right away and the download runs in Action Scheduler,
+	 * like the images of a product. Without Action Scheduler (or if the
+	 * `nube360_wc_images_in_background` filter returns false) it is done
+	 * right away.
+	 *
+	 * @param int    $post_id Post id.
+	 * @param string $url     Image URL.
+	 * @param string $name    File name for the downloaded image (optional).
+	 */
+	public static function schedule_post_image( $post_id, $url, $name = '' ) {
+		$post_id = (int) $post_id;
+
+		update_post_meta(
+			$post_id,
+			self::META_WANTED_POST_IMAGE,
+			wp_json_encode(
+				array(
+					'url'  => (string) $url,
+					'name' => (string) $name,
+				)
+			)
+		);
+
+		if ( self::in_background() ) {
+			$args = array( $post_id, 1 );
+
+			// Only a pending action counts: a running one may have read the previous URL already.
+			$pending = as_get_scheduled_actions(
+				array(
+					'hook'     => self::SIZE_GUIDE_HOOK,
+					'args'     => $args,
+					'group'    => self::GROUP,
+					'status'   => ActionScheduler_Store::STATUS_PENDING,
+					'per_page' => 1,
+				),
+				'ids'
+			);
+
+			if ( ! empty( $pending ) || as_enqueue_async_action( self::SIZE_GUIDE_HOOK, $args, self::GROUP ) ) {
+				return;
+			}
+		}
+
+		self::sync_post_image( $post_id, $url, $name );
+	}
+
+	/**
+	 * Scheduled action: downloads the image a post wants. A failed attempt is
+	 * scheduled again with a growing wait and the image the post had stays;
+	 * the last failed attempt throws, so the action shows as failed.
+	 *
+	 * @param int $post_id Post id.
+	 * @param int $attempt Attempt number (starts at 1).
+	 *
+	 * @throws Exception If the image could not be downloaded on the last attempt.
+	 */
+	public function process_post_image( $post_id, $attempt = 1 ) {
+		$post_id = (int) $post_id;
+		$attempt = max( 1, (int) $attempt );
+		$wanted  = json_decode( (string) get_post_meta( $post_id, self::META_WANTED_POST_IMAGE, true ), true );
+
+		if ( ! get_post( $post_id ) || ! is_array( $wanted ) || empty( $wanted['url'] ) ) {
+			return;
+		}
+
+		if ( self::sync_post_image( $post_id, $wanted['url'], isset( $wanted['name'] ) ? $wanted['name'] : '' ) ) {
+			return;
+		}
+
+		if ( $attempt < self::MAX_ATTEMPTS ) {
+			as_schedule_single_action( time() + MINUTE_IN_SECONDS * $attempt, self::SIZE_GUIDE_HOOK, array( $post_id, $attempt + 1 ), self::GROUP );
+			return;
+		}
+
+		throw new Exception(
+			sprintf(
+				/* translators: 1: size guide id, 2: number of attempts */
+				esc_html__( 'No image could be downloaded for size guide %1$d after %2$d attempts.', 'nube360-for-woocommerce' ),
+				(int) $post_id,
+				(int) self::MAX_ATTEMPTS
+			)
+		);
 	}
 
 	/**

@@ -1,108 +1,239 @@
+# Copyright (C) 2026 Nube360
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
 "Project-Id-Version: Nube360 for WooCommerce 1.0.0\n"
-"Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-09-25 19:23\n"
-"Last-Translator: Nube360\n"
-"Language-Team: Nube360\n"
-"POT-Creation-Date: 2026-09-25 19:23\n"
-"Language: \n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/NB-15-tablas-de-talles-ecommerce\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"POT-Creation-Date: 2026-12-05T23:39:10+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: nube360-for-woocommerce\n"
 
-#: includes/Admin.php:55 includes/Admin.php:56
+#. Author of the plugin
+#: nube360-for-woocommerce.php
+#: includes/Admin.php:71
+#: includes/Admin.php:72
+#: includes/TaxId.php:236
 msgid "Nube360"
 msgstr ""
 
-#: includes/Admin.php:62
+#: includes/Admin.php:61
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:79
+#: includes/Admin.php:95
 msgid "You have unsaved changes. \"Test connection\" uses the saved data, not the form values. Save first?"
 msgstr ""
 
-#: includes/Admin.php:183
+#: includes/Admin.php:200
 msgid "Nube360 Settings"
 msgstr ""
 
-#: includes/Admin.php:187
+#: includes/Admin.php:204
 msgid "WooCommerce is not active. Nube360 for WooCommerce needs WooCommerce to work."
 msgstr ""
 
-#: includes/Admin.php:193
+#: includes/Admin.php:210
 msgid "Connection with Nube360 established successfully."
 msgstr ""
 
-#: includes/Admin.php:197
+#: includes/Admin.php:214
 msgid "Could not connect to Nube360. Check the URL and the key."
 msgstr ""
 
-#: includes/Admin.php:201
+#: includes/Admin.php:218
 msgid "Settings saved, but the URL and key must be filled in to connect to Nube360."
 msgstr ""
 
-#: includes/Admin.php:206
+#: includes/Admin.php:223
 msgid "Connection status:"
 msgstr ""
 
-#: includes/Admin.php:208
+#: includes/Admin.php:225
 msgid "Connected"
 msgstr ""
 
 #. translators: %s: date and time of the last successful handshake
-#: includes/Admin.php:214
+#: includes/Admin.php:231
 #, php-format
 msgid "(last check: %s)"
 msgstr ""
 
-#: includes/Admin.php:221
+#: includes/Admin.php:238
 msgid "Not connected"
 msgstr ""
 
-#: includes/Admin.php:227
+#: includes/Admin.php:244
 msgid "Background images:"
 msgstr ""
 
 #. translators: 1: number of pending actions, 2: number of failed actions
-#: includes/Admin.php:231
+#: includes/Admin.php:248
 #, php-format
 msgid "%1$d pending, %2$d failed"
 msgstr ""
 
-#: includes/Admin.php:237
+#: includes/Admin.php:254
 msgid "View scheduled actions"
 msgstr ""
 
-#: includes/Admin.php:248
+#: includes/Admin.php:265
 msgid "Nube360 instance URL"
 msgstr ""
 
-#: includes/Admin.php:259
+#: includes/Admin.php:276
 msgid "Base URL of your Nube360 instance, without a trailing slash."
 msgstr ""
 
-#: includes/Admin.php:264
+#: includes/Admin.php:281
 msgid "API key"
 msgstr ""
 
-#: includes/Admin.php:273
+#: includes/Admin.php:290
 msgid "64-character key provided by Nube360"
 msgstr ""
 
-#: includes/Admin.php:276
+#: includes/Admin.php:293
 msgid "Generate it from the Nube360 dashboard (E-commerce > Integrations)."
 msgstr ""
 
-#: includes/Admin.php:283
+#: includes/Admin.php:300
 msgid "Save changes"
 msgstr ""
 
-#: includes/Admin.php:286
+#: includes/Admin.php:303
 msgid "Test connection"
+msgstr ""
+
+#: includes/AttributeFilter.php:84
+#: includes/AttributeFilter.php:102
+msgid "Filter by attribute"
+msgstr ""
+
+#: includes/AttributeFilter.php:85
+#: includes/AttributeGroups.php:285
+msgid "Attribute"
+msgstr ""
+
+#: includes/AttributeFilter.php:86
+msgid "Choices"
+msgstr ""
+
+#: includes/AttributeFilter.php:87
+msgid "Display"
+msgstr ""
+
+#: includes/AttributeFilter.php:88
+#: includes/AttributeFilterWidget.php:118
+msgid "Each value"
+msgstr ""
+
+#: includes/AttributeFilter.php:89
+#: includes/AttributeFilterWidget.php:119
+msgid "Each group of values"
+msgstr ""
+
+#: includes/AttributeFilter.php:90
+#: includes/AttributeFilterWidget.php:125
+msgid "Automatic"
+msgstr ""
+
+#: includes/AttributeFilter.php:91
+#: includes/AttributeFilterWidget.php:126
+msgid "Swatches"
+msgstr ""
+
+#: includes/AttributeFilter.php:92
+#: includes/AttributeFilterWidget.php:127
+msgid "List"
+msgstr ""
+
+#: includes/AttributeFilter.php:93
+msgid "Choose an attribute in the block settings."
+msgstr ""
+
+#: includes/AttributeFilterWidget.php:28
+msgid "Nube360: filter by attribute"
+msgstr ""
+
+#: includes/AttributeFilterWidget.php:30
+msgid "Swatches or a list to filter products by an attribute."
+msgstr ""
+
+#: includes/AttributeFilterWidget.php:104
+msgid "Title:"
+msgstr ""
+
+#: includes/AttributeFilterWidget.php:108
+msgid "Attribute:"
+msgstr ""
+
+#: includes/AttributeFilterWidget.php:116
+msgid "Choices:"
+msgstr ""
+
+#: includes/AttributeFilterWidget.php:123
+msgid "Display:"
+msgstr ""
+
+#: includes/AttributeGroups.php:140
+#: includes/AttributeGroups.php:169
+#: includes/AttributeGroups.php:186
+msgid "Group"
+msgstr ""
+
+#: includes/AttributeGroups.php:201
+msgid "Groups are created under Products > Attribute groups. Nube360 is notified and updates the group of the value on its side."
+msgstr ""
+
+#: includes/AttributeGroups.php:213
+msgid "— No group —"
+msgstr ""
+
+#: includes/AttributeGroups.php:286
+msgid "Values"
+msgstr ""
+
+#: includes/AttributeGroups.php:287
+msgid "Swatch"
+msgstr ""
+
+#: includes/AttributeGroups.php:357
+#: includes/AttributeGroups.php:359
+msgid "Attribute groups"
+msgstr ""
+
+#: includes/AttributeGroups.php:358
+msgid "Attribute group"
+msgstr ""
+
+#: includes/AttributeGroups.php:360
+msgid "All attribute groups"
+msgstr ""
+
+#: includes/AttributeGroups.php:361
+msgid "Add new attribute group"
+msgstr ""
+
+#: includes/AttributeGroups.php:362
+msgid "Edit attribute group"
+msgstr ""
+
+#: includes/AttributeGroups.php:363
+msgid "Search attribute groups"
+msgstr ""
+
+#: includes/Attributes.php:388
+msgid "The given attribute value does not exist."
+msgstr ""
+
+#: includes/Attributes.php:535
+msgid "There are no attributes to synchronize."
 msgstr ""
 
 #: includes/Auth.php:37
@@ -117,8 +248,28 @@ msgstr ""
 msgid "The API key is not valid."
 msgstr ""
 
-#: includes/Categories.php:87
+#: includes/Brands.php:135
+msgid "The brand name is required."
+msgstr ""
+
+#: includes/Brands.php:143
+msgid "This store does not support product brands."
+msgstr ""
+
+#: includes/Brands.php:242
+msgid "The brand does not exist."
+msgstr ""
+
+#: includes/Brands.php:254
+msgid "The brand could not be deleted."
+msgstr ""
+
+#: includes/Categories.php:90
 msgid "The category name is required."
+msgstr ""
+
+#: includes/Categories.php:150
+msgid "The category does not exist."
 msgstr ""
 
 #. translators: %d: HTTP status code
@@ -127,8 +278,20 @@ msgstr ""
 msgid "Nube360: the instance responded with HTTP status %d."
 msgstr ""
 
+#. translators: %d: product id
+#: includes/Images.php:231
+#, php-format
+msgid "No image could be downloaded for product %d."
+msgstr ""
+
+#. translators: 1: size guide id, 2: number of attempts
+#: includes/Images.php:418
+#, php-format
+msgid "No image could be downloaded for size guide %1$d after %2$d attempts."
+msgstr ""
+
 #. translators: 1: product id, 2: number of attempts
-#: includes/Images.php:115
+#: includes/Images.php:897
 #, php-format
 msgid "No image could be downloaded for product %1$d after %2$d attempts."
 msgstr ""
@@ -137,222 +300,118 @@ msgstr ""
 msgid "The requested order does not exist."
 msgstr ""
 
-#: includes/Products.php:204
+#: includes/Plugin.php:109
+msgid "Nube360 for WooCommerce requires WooCommerce to be installed and active. The plugin stays inactive until then."
+msgstr ""
+
+#: includes/Products.php:221
 msgid "The \"title\" field is required."
 msgstr ""
 
-#: includes/Products.php:214
+#: includes/Products.php:231
 msgid "The \"variant.sku\" field is required."
 msgstr ""
 
-#: includes/Products.php:282
+#: includes/Products.php:307
 msgid "The batch has no items."
 msgstr ""
 
 #. translators: %d: maximum number of items per batch
-#: includes/Products.php:291
+#: includes/Products.php:316
 #, php-format
 msgid "The batch exceeds the maximum of %d items."
 msgstr ""
 
-#: includes/Products.php:497
+#: includes/Products.php:521
 msgid "The given product does not exist or is not a family with variants."
 msgstr ""
 
-#: includes/Products.php:810
+#: includes/Products.php:865
 msgid "The given product/variant could not be deleted."
 msgstr ""
 
-#: includes/Products.php:1080
+#: includes/Products.php:1061
 msgid "The given product or variant does not exist."
 msgstr ""
 
-#: includes/Products.php:1093
+#: includes/Products.php:1074
 msgid "The batch item is not valid."
 msgstr ""
 
-#: nube360-for-woocommerce.php:148
-msgid "Nube360 for WooCommerce requires WooCommerce to be installed and active. The plugin stays inactive until then."
+#: includes/SizeGuides.php:73
+msgid "Size guides"
 msgstr ""
 
-#: includes/TaxId.php
-msgid "Please enter your national ID / tax number."
+#: includes/SizeGuides.php:101
+msgid "The brand of the size guide does not exist."
 msgstr ""
 
-#: includes/TaxId.php
-msgid "The national ID / tax number you entered is not valid."
+#: includes/SizeGuides.php:105
+msgid "The size guide needs at least one existing category."
 msgstr ""
 
-#: includes/TaxId.php
-msgid "National ID / tax number"
+#: includes/SizeGuides.php:109
+msgid "The image of the size guide is required."
 msgstr ""
 
-#: includes/TaxId.php
-msgid "Used to match this customer with a Nube360 customer."
+#: includes/SizeGuides.php:124
+msgid "The size guide could not be saved."
 msgstr ""
 
-#: includes/Brands.php
-msgid "The brand name is required."
+#: includes/SizeGuides.php:158
+msgid "The size guide does not exist."
 msgstr ""
 
-#: includes/Brands.php
-msgid "This store does not support product brands."
+#: includes/SizeGuides.php:255
+#: includes/SizeGuides.php:257
+msgid "Size guide"
 msgstr ""
 
-#: includes/Categories.php
-msgid "The category does not exist."
+#: includes/SizeGuides.php:258
+msgid "Close"
 msgstr ""
 
-#. translators: %d: product id
-#: includes/Images.php
-#, php-format
-msgid "No image could be downloaded for product %d."
-msgstr ""
-
-#: includes/Brands.php
-msgid "The brand does not exist."
-msgstr ""
-
-#: includes/Brands.php
-msgid "The brand could not be deleted."
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "Attribute groups"
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "Attribute group"
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "All attribute groups"
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "Add new attribute group"
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "Edit attribute group"
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "Search attribute groups"
-msgstr ""
-
-#: includes/Attributes.php
-msgid "There are no attributes to synchronize."
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Filter by attribute"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Attribute"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Choices"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Display"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Each value"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Each group of values"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Automatic"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Swatches"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "List"
-msgstr ""
-
-#: includes/AttributeFilter.php
-msgid "Choose an attribute in the block settings."
-msgstr ""
-
-#: includes/AttributeFilterWidget.php
-msgid "Nube360: filter by attribute"
-msgstr ""
-
-#: includes/AttributeFilterWidget.php
-msgid "Swatches or a list to filter products by an attribute."
-msgstr ""
-
-#: includes/AttributeFilterWidget.php
-msgid "Title:"
-msgstr ""
-
-#: includes/AttributeFilterWidget.php
-msgid "Attribute:"
-msgstr ""
-
-#: includes/AttributeFilterWidget.php
-msgid "Choices:"
-msgstr ""
-
-#: includes/AttributeFilterWidget.php
-msgid "Display:"
-msgstr ""
-
-#: includes/Swatches.php
+#: includes/Swatches.php:56
 msgid "Swatch (colour or image)"
 msgstr ""
 
-#: includes/Swatches.php
+#: includes/Swatches.php:123
+#: includes/Swatches.php:145
 msgid "Swatch colour"
 msgstr ""
 
-#: includes/Swatches.php
+#: includes/Swatches.php:127
+#: includes/Swatches.php:149
 msgid "Swatch image"
 msgstr ""
 
-#: includes/Swatches.php
+#: includes/Swatches.php:129
+#: includes/Swatches.php:152
 msgid "When there is an image it is shown instead of the colour."
 msgstr ""
 
-#: includes/Swatches.php
+#: includes/Swatches.php:181
+#: includes/Swatches.php:238
 msgid "Select image"
 msgstr ""
 
-#: includes/Swatches.php
+#: includes/Swatches.php:182
 msgid "Remove image"
 msgstr ""
 
-#: includes/AttributeGroups.php
-msgid "Group"
+#: includes/TaxId.php:151
+msgid "Please enter your national ID / tax number."
 msgstr ""
 
-#: includes/AttributeGroups.php
-msgid "Values"
+#: includes/TaxId.php:154
+msgid "The national ID / tax number you entered is not valid."
 msgstr ""
 
-#: includes/AttributeGroups.php
-msgid "Swatch"
+#: includes/TaxId.php:239
+#: includes/TaxId.php:308
+msgid "National ID / tax number"
 msgstr ""
 
-#: includes/AttributeGroups.php
-msgid "— No group —"
-msgstr ""
-
-#: includes/AttributeGroups.php
-msgid "Groups are created under Products > Attribute groups. Nube360 is notified and updates the group of the value on its side."
-msgstr ""
-
-#: includes/Attributes.php
-msgid "The given attribute value does not exist."
+#: includes/TaxId.php:242
+msgid "Used to match this customer with a Nube360 customer."
 msgstr ""

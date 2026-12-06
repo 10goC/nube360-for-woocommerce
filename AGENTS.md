@@ -30,6 +30,7 @@ includes/                     One class per file, PSR-4: Nube360\WooCommerce\Pro
   Swatches.php                `nube360_swatch` attribute type + admin fields (colour picker, image) for groups and values
   AttributeFilter.php         Storefront filter (shortcode, block, widget): swatch palette or list, by value or by group
   AttributeFilterWidget.php   Classic widget of the filter
+  SizeGuides.php              Private post type `nube360_size_guide` (the size charts), POST/DELETE /size-guides, shortcode `[nube360_size_guide]`
   Orders.php, Categories.php, Auth.php, HttpClient.php, Admin.php
 languages/                    .pot + es_ES/es_AR .po/.mo
 tests/unit, tests/integration
@@ -76,6 +77,15 @@ tests/unit, tests/integration
   creating a new one; a move that would duplicate a value in the new group is skipped and listed in `conflicts`. The storefront filter does
   not query products: its links use WooCommerce's layered-navigation parameters (`filter_{attr}=a,b` +
   `query_type_{attr}=or`) and a group link just lists all the slugs of its values.
+- Size guides: Nube360 sends each guide (`brand_id`, `category_ids`, `image`, `image_name`, optional `id`) with
+  `POST /size-guides` and deletes it with `DELETE /size-guides/{id}`; the `id` is the only link, so Nube360 stores it.
+  The guide is a private post (`nube360_size_guide`) with the brand and category term ids in meta and the chart as
+  its featured image. The image is downloaded in the background (Action Scheduler, hook
+  `nube360_wc_assign_size_guide_image`, 3 attempts; the old image stays if it fails) so the request answers right away;
+  a guide without its image renders nothing. Which guide applies is decided when `[nube360_size_guide]` renders
+  (brand of the product + its category, else the nearest parent category), so changing the brand or the category of a
+  product needs no event. Deleting a brand deletes its guides; deleting a category takes it out of the guides.
+  `SizeGuides::init_hooks()` runs once (from `Plugin`); the REST controller only creates the class to call its methods.
 - Creating products is idempotent by SKU; a family is found by `family_ref` (meta on the parent).
 - Only use WooCommerce CRUD objects (`wc_get_product()`, `wc_get_order()`): the plugin declares HPOS
   compatibility and must not touch `posts`/`postmeta` for orders.

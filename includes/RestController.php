@@ -155,6 +155,30 @@ class RestController {
 
 		register_rest_route(
 			$ns,
+			'/size-guides',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'post_size_guides' ),
+				'permission_callback' => array( Auth::class, 'check_permission' ),
+				'args'                => array(
+					'brand_id'     => array( 'required' => true ),
+					'category_ids' => array( 'required' => true ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/size-guides/(?P<id>\d+)',
+			array(
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'delete_size_guide' ),
+				'permission_callback' => array( Auth::class, 'check_permission' ),
+			)
+		);
+
+		register_rest_route(
+			$ns,
 			'/attributes',
 			array(
 				array(
@@ -372,6 +396,40 @@ class RestController {
 	 */
 	public function delete_brand( $request ) {
 		return $this->respond( ( new Brands() )->delete( (int) $request->get_param( 'id' ) ) );
+	}
+
+	/**
+	 * POST /size-guides
+	 *
+	 * Body {"brand_id": "<term id>", "category_ids": ["<term id>"], "image":
+	 * "<url>", "image_name": "...", "id": "<guide id>"}: with the id of an
+	 * existing guide, updates it; otherwise creates it. Returns {id}.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function post_size_guides( $request ) {
+		return $this->respond(
+			( new SizeGuides() )->sync(
+				$request->get_param( 'brand_id' ),
+				(array) $request->get_param( 'category_ids' ),
+				(string) $request->get_param( 'image' ),
+				$request->get_param( 'id' ),
+				(string) $request->get_param( 'image_name' )
+			)
+		);
+	}
+
+	/**
+	 * DELETE /size-guides/{id}
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function delete_size_guide( $request ) {
+		return $this->respond( ( new SizeGuides() )->delete( (int) $request->get_param( 'id' ) ) );
 	}
 
 	/**

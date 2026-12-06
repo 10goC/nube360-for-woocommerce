@@ -26,6 +26,9 @@ catalog of a self-hosted WordPress/WooCommerce store and reports sales.
   edited by hand from the WooCommerce admin.
 * Keeps the product (or family) name and description in sync in both
   directions.
+* Receives the size guides (size charts) you load in Nube360 for each brand
+  and category, and shows the one of a product with the `[nube360_size_guide]`
+  shortcode.
 * Does not reimplement anything about checkout, cart, payments or
   shipping — WooCommerce covers that natively.
 
@@ -62,6 +65,16 @@ yourself in **Settings > Nube360**. It does not talk to any other server.
    show you whether it ended up linked.
 
 == Frequently Asked Questions ==
+
+= How do I show the size guide of a product? =
+
+Put the shortcode `[nube360_size_guide]` where you want it: in the product template, in a block or in a
+page builder. It uses the current product; with `product_id` it works anywhere, for example
+`[nube360_size_guide product_id="123"]`. It shows a "Size guide" button that opens the chart in a modal. If
+the product has no size guide, it shows nothing. The guide is the one Nube360 has for the brand of the product
+and its category; if the category has none, the one of the nearest parent category. Developers can change the
+HTML with the `nube360_wc_size_guide_html` filter (arguments: the HTML, the guide id, the product id). The
+plugin never adds the size guide to the product page by itself: remove the shortcode and it is gone.
 
 = Do I need to configure anything in WooCommerce besides this plugin? =
 
