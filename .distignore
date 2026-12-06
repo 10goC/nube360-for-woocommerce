@@ -12,6 +12,7 @@ phpunit.unit.xml.dist
 phpunit.integration.xml.dist
 phpcs.xml.dist
 phpcs.xml
+bin
 tests
 docs
 vendor
