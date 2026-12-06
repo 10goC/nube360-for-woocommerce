@@ -153,6 +153,11 @@ After adding or changing a string: regenerate `languages/nube360-for-woocommerce
 (`msgmerge -U`), translate the new strings and recompile (`msgfmt -o x.mo x.po`). `I18nTest` fails
 while the template, the `.po` files and the `.mo` files are out of step.
 
+## Release zip
+
+`bin/build-zip.sh` builds the installable zip from `origin/main` (or another ref and output path:
+`bin/build-zip.sh <ref> <output.zip>`). It only needs git and leaves out what `.distignore` lists.
+
 ## Repository
 
 No remote yet. Do not commit unless asked. `.distignore` lists what stays out of the release zip.
