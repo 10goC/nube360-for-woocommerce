@@ -31,6 +31,12 @@ class TaxId {
 	const META_KEY = 'nube360_wc_tax_id';
 
 	/**
+	 * Order meta key where a site can store the tax id the customer entered at
+	 * checkout; it takes precedence over the one saved on the user.
+	 */
+	const ORDER_META_KEY = '_nube360_wc_tax_id';
+
+	/**
 	 * Hooks into the registration form, My Account and the user profile.
 	 */
 	public function __construct() {

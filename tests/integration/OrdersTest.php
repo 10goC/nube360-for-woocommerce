@@ -21,6 +21,7 @@ class OrdersTest extends TestCase {
 				'first_name' => 'Ana',
 				'last_name'  => 'Perez',
 				'email'      => 'ana@example.com',
+				'phone'      => '1155550000',
 				'address_1'  => 'Calle 1',
 				'address_2'  => '4B',
 				'city'       => 'CABA',
@@ -51,14 +52,18 @@ class OrdersTest extends TestCase {
 			array(
 				'id'             => (string) $order->get_id(),
 				'customer'       => array(
-					'name'     => 'Ana Perez',
-					'email'    => 'ana@example.com',
-					'tax_id'   => null,
-					'address'  => 'Calle 1 4B',
-					'city'     => 'CABA',
-					'state'    => 'C',
-					'postcode' => '1000',
-					'country'  => 'AR',
+					'name'      => 'Ana Perez',
+					'email'     => 'ana@example.com',
+					'phone'     => '1155550000',
+					'tax_id'    => null,
+					'address'   => 'Calle 1 4B',
+					'city'      => 'CABA',
+					'state'     => 'C',
+						'state_name' => 'Ciudad Autónoma de Buenos Aires',
+					'postcode'  => '1000',
+					'country'   => 'AR',
+					'transport' => null,
+					'shipping'  => null,
 				),
 				'items'          => array(
 					array(
@@ -125,6 +130,32 @@ class OrdersTest extends TestCase {
 		$data = $this->api_ok( 'GET', '/orders/' . $order->get_id() );
 
 		$this->assertSame( '20-12345678-3', $data['customer']['tax_id'] );
+	}
+
+	public function test_the_tax_id_entered_at_checkout_and_a_different_shipping_address_are_sent() {
+		$order = $this->order( array( array( $this->product( 'A', 10 ), 1 ) ) );
+		$order->update_meta_data( '_nube360_wc_tax_id', '20-12345678-3' );
+		$order->set_address(
+			array(
+				'first_name' => 'Beto',
+				'last_name'  => 'Gomez',
+				'address_1'  => 'Otra 9',
+				'address_2'  => '2C',
+				'city'       => 'Rosario',
+				'state'      => 'S',
+				'postcode'   => '2000',
+				'country'    => 'AR',
+			),
+			'shipping'
+		);
+		$order->save();
+
+		$data = $this->api_ok( 'GET', '/orders/' . $order->get_id() );
+
+		$this->assertSame( '20123456783', $data['customer']['tax_id'] );
+		$this->assertSame( 'Otra 9 2C', $data['customer']['shipping']['address'] );
+		$this->assertSame( 'S', $data['customer']['shipping']['state'] );
+		$this->assertSame( 'Santa Fe', $data['customer']['shipping']['state_name'] );
 	}
 
 	public function test_a_line_whose_product_was_deleted_has_no_sku() {

@@ -30,6 +30,8 @@ class OrdersTest extends TestCase {
 			'payment_title'  => 'Bank transfer',
 			'payment_method' => 'bacs',
 			'customer_id'    => 0,
+			'meta_tax_id'    => '',
+			'shipping'       => null,
 		);
 		$order = Mockery::mock( 'WC_Order' );
 		$order->shouldReceive( 'get_id' )->andReturn( 244 );
@@ -41,6 +43,19 @@ class OrdersTest extends TestCase {
 		$order->shouldReceive( 'get_billing_first_name' )->andReturn( 'Ana' );
 		$order->shouldReceive( 'get_billing_last_name' )->andReturn( 'Perez' );
 		$order->shouldReceive( 'get_billing_email' )->andReturn( 'ana@example.com' );
+		$order->shouldReceive( 'get_billing_phone' )->andReturn( '1155550000' );
+		$order->shouldReceive( 'get_meta' )->with( '_nube360_wc_tax_id' )->andReturn( $data['meta_tax_id'] );
+		$order->shouldReceive( 'has_shipping_address' )->andReturn( null !== $data['shipping'] );
+		if ( null !== $data['shipping'] ) {
+			$order->shouldReceive( 'get_shipping_first_name' )->andReturn( 'Beto' );
+			$order->shouldReceive( 'get_shipping_last_name' )->andReturn( 'Gomez' );
+			$order->shouldReceive( 'get_shipping_address_1' )->andReturn( $data['shipping']['address_1'] );
+			$order->shouldReceive( 'get_shipping_address_2' )->andReturn( $data['shipping']['address_2'] );
+			$order->shouldReceive( 'get_shipping_city' )->andReturn( $data['shipping']['city'] );
+			$order->shouldReceive( 'get_shipping_state' )->andReturn( 'C' );
+			$order->shouldReceive( 'get_shipping_postcode' )->andReturn( '1000' );
+			$order->shouldReceive( 'get_shipping_country' )->andReturn( 'AR' );
+		}
 		$order->shouldReceive( 'get_billing_address_1' )->andReturn( 'Calle 1' );
 		$order->shouldReceive( 'get_billing_address_2' )->andReturn( '4B' );
 		$order->shouldReceive( 'get_billing_city' )->andReturn( 'CABA' );
@@ -70,14 +85,18 @@ class OrdersTest extends TestCase {
 			array(
 				'id'             => '244',
 				'customer'       => array(
-					'name'     => 'Ana Perez',
-					'email'    => 'ana@example.com',
-					'tax_id'   => null,
-					'address'  => 'Calle 1 4B',
-					'city'     => 'CABA',
-					'state'    => 'C',
-					'postcode' => '1000',
-					'country'  => 'AR',
+					'name'      => 'Ana Perez',
+					'email'     => 'ana@example.com',
+					'phone'     => '1155550000',
+					'tax_id'    => null,
+					'address'   => 'Calle 1 4B',
+					'city'      => 'CABA',
+					'state'     => 'C',
+					'state_name' => null,
+					'postcode'  => '1000',
+					'country'   => 'AR',
+					'transport' => null,
+					'shipping'  => null,
 				),
 				'items'          => array(
 					array(
@@ -136,6 +155,54 @@ class OrdersTest extends TestCase {
 		$result = ( new Orders() )->get( 244 );
 
 		$this->assertNull( $result['customer']['tax_id'] );
+	}
+
+	public function test_the_tax_id_entered_at_checkout_wins_over_the_registered_one() {
+		Functions\when( 'wc_get_order' )->justReturn( $this->order( array(), array( 'customer_id' => 7, 'meta_tax_id' => '20-12345678-3' ) ) );
+		Functions\when( 'get_user_meta' )->justReturn( '27111111114' );
+
+		$result = ( new Orders() )->get( 244 );
+
+		$this->assertSame( '20123456783', $result['customer']['tax_id'] );
+	}
+
+	public function test_the_transport_can_be_provided_through_a_filter() {
+		$order = $this->order( array() );
+		Functions\when( 'wc_get_order' )->justReturn( $order );
+		Filters\expectApplied( 'nube360_wc_order_transport' )->once()->with( null, $order )->andReturn( 'Andreani' );
+
+		$result = ( new Orders() )->get( 244 );
+
+		$this->assertSame( 'Andreani', $result['customer']['transport'] );
+	}
+
+	public function test_a_different_shipping_address_is_sent() {
+		$shipping = array( 'address_1' => 'Otra 9', 'address_2' => '2C', 'city' => 'CABA' );
+		Functions\when( 'wc_get_order' )->justReturn( $this->order( array(), array( 'shipping' => $shipping ) ) );
+
+		$result = ( new Orders() )->get( 244 );
+
+		$this->assertSame(
+			array(
+				'name'     => 'Beto Gomez',
+				'address'  => 'Otra 9 2C',
+				'city'     => 'CABA',
+				'state'    => 'C',
+				'state_name' => null,
+				'postcode' => '1000',
+				'country'  => 'AR',
+			),
+			$result['customer']['shipping']
+		);
+	}
+
+	public function test_a_shipping_address_equal_to_the_billing_one_is_not_sent() {
+		$shipping = array( 'address_1' => 'Calle 1', 'address_2' => '4B', 'city' => 'CABA' );
+		Functions\when( 'wc_get_order' )->justReturn( $this->order( array(), array( 'shipping' => $shipping ) ) );
+
+		$result = ( new Orders() )->get( 244 );
+
+		$this->assertNull( $result['customer']['shipping'] );
 	}
 
 	public function test_a_line_whose_product_was_deleted_has_a_null_sku() {
