@@ -119,8 +119,14 @@ field. It is required when registering (return `false` from the
 `nube360_wc_tax_id_required` filter to make it optional), validated, and
 saved as digits only in the user meta `nube360_wc_tax_id`. Orders placed by
 that customer send it to Nube360 as `customer.tax_id`, where customers are
-identified by their tax number. If you capture it elsewhere, return it from the
-`nube360_wc_order_tax_id` filter.
+identified by their tax number. A tax ID typed at checkout (saved in the order
+meta `_nube360_wc_tax_id`) takes precedence over the registered one. If you
+capture it elsewhere, return it from the `nube360_wc_order_tax_id` filter.
+
+Orders also send the billing phone, the state name and, when it differs from
+the billing address, the shipping address. To tell Nube360 which carrier the
+customer asked for, return its name from the `nube360_wc_order_transport`
+filter.
 
 Deleting the plugin keeps these saved tax IDs, since they are your customers' data.
 
