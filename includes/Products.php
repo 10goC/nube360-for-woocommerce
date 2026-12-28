@@ -726,13 +726,14 @@ class Products {
 
 	/**
 	 * Sets the detail of a variation from a payload (`detail` key), without
-	 * saving it. A missing key leaves it as it is; an empty text clears it.
+	 * saving it. A missing key (or one that is not text) leaves it as it is; an
+	 * empty text clears it.
 	 *
 	 * @param WC_Product $product Variation (a simple product has no detail).
 	 * @param array      $data    Variant data or update body.
 	 */
 	private function apply_detail( $product, $data ) {
-		if ( ! array_key_exists( 'detail', $data ) || ! $product->is_type( 'variation' ) ) {
+		if ( ! array_key_exists( 'detail', $data ) || ! is_scalar( $data['detail'] ) || ! $product->is_type( 'variation' ) ) {
 			return;
 		}
 

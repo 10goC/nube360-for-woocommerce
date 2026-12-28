@@ -518,6 +518,18 @@ class ProductsTest extends TestCase {
 		$this->assertSame( str_repeat( 'A', 32 ), wc_get_product( $result['variant_id'] )->get_meta( Products::DETAIL_META ) );
 	}
 
+	public function test_a_detail_that_is_not_text_is_ignored() {
+		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
+		$body['variant']['detail'] = 'WHITE/GREY';
+		$result                    = $this->products->create( $body );
+
+		$update = $this->products->update( $result['id'], $result['variant_id'], array( 'detail' => array( 'WHITE', 'GREY' ) ) );
+
+		$this->assertSame( array( 'success' => true ), $update );
+		wp_cache_flush();
+		$this->assertSame( 'WHITE/GREY', wc_get_product( $result['variant_id'] )->get_meta( Products::DETAIL_META ), 'An array leaves the detail as it was.' );
+	}
+
 	public function test_the_detail_travels_with_the_available_variation_data() {
 		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
 		$body['variant']['detail'] = 'BLANCO/GRIS';
