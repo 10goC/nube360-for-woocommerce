@@ -34,6 +34,19 @@ class Products {
 	const META_FAMILY_REF = '_nube360_wc_family_ref';
 
 	/**
+	 * Variation meta with the "detail" of a variant: a short text (up to
+	 * DETAIL_MAX_LENGTH characters) that tells apart variants that share every
+	 * attribute value, e.g. two white XXXL shirts: "WHITE/GREY" and
+	 * "WHITE/TURQUOISE". It is more readable than the SKU for the storefront.
+	 */
+	const DETAIL_META = '_nube360_wc_detail';
+
+	/**
+	 * Maximum length of the detail of a variant.
+	 */
+	const DETAIL_MAX_LENGTH = 32;
+
+	/**
 	 * Maximum number of items per batch, to bound the time of a single request.
 	 */
 	const MAX_BATCH = 100;
@@ -675,6 +688,7 @@ class Products {
 		$variation->set_parent_id( $parent_id );
 
 		$this->apply_price_and_stock( $variation, $variant );
+		$this->apply_detail( $variation, $variant );
 
 		$variation_attributes = array();
 		foreach ( $resolved as $entry ) {
@@ -711,6 +725,60 @@ class Products {
 	}
 
 	/**
+	 * Sets the detail of a variation from a payload (`detail` key), without
+	 * saving it. A missing key (or one that is not text) leaves it as it is; an
+	 * empty text clears it.
+	 *
+	 * @param WC_Product $product Variation (a simple product has no detail).
+	 * @param array      $data    Variant data or update body.
+	 */
+	private function apply_detail( $product, $data ) {
+		if ( ! array_key_exists( 'detail', $data ) || ! is_scalar( $data['detail'] ) || ! $product->is_type( 'variation' ) ) {
+			return;
+		}
+
+		$detail = trim( sanitize_text_field( (string) $data['detail'] ) );
+		$detail = function_exists( 'mb_substr' ) ? mb_substr( $detail, 0, self::DETAIL_MAX_LENGTH ) : substr( $detail, 0, self::DETAIL_MAX_LENGTH );
+
+		if ( '' === $detail ) {
+			$product->delete_meta_data( self::DETAIL_META );
+		} else {
+			$product->update_meta_data( self::DETAIL_META, $detail );
+		}
+	}
+
+	/**
+	 * Adds the detail of a variation to the data WooCommerce gives the product
+	 * page (`woocommerce_available_variation`), so a theme or a customization
+	 * can show it without another query.
+	 *
+	 * The raw text goes in `nube360_detail`. So that any theme shows it with no
+	 * extra code, it is also added (escaped) to `variation_description`, the
+	 * block that the standard variation form prints under the selected
+	 * variation. Turn that off with the filter
+	 * `nube360_wc_detail_in_variation_description` (e.g. a theme that draws
+	 * `nube360_detail` by itself).
+	 *
+	 * @param array                $data      Variation data.
+	 * @param WC_Product           $product   Parent product.
+	 * @param WC_Product_Variation $variation Variation.
+	 *
+	 * @return array
+	 */
+	public static function add_detail_to_available_variation( $data, $product, $variation ) {
+		$detail = (string) $variation->get_meta( self::DETAIL_META );
+
+		$data['nube360_detail'] = $detail;
+
+		if ( '' !== $detail && apply_filters( 'nube360_wc_detail_in_variation_description', true, $variation ) ) {
+			$data['variation_description'] = ( isset( $data['variation_description'] ) ? $data['variation_description'] : '' )
+				. '<p class="nube360-wc-detail">' . esc_html( $detail ) . '</p>';
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Sets sku/price/stock from a variant payload on a WC_Product (simple or
 	 * variation) without saving it.
 	 *
@@ -740,7 +808,7 @@ class Products {
 	 *
 	 * @param int   $id         Product id (family if it is a variant).
 	 * @param int   $variant_id Variant id, or equal to $id if it is simple.
-	 * @param array $body       Subset of {price, stock, title, description, sku}.
+	 * @param array $body       Subset of {price, stock, title, description, sku, detail}.
 	 *
 	 * @return array|WP_Error
 	 */
@@ -775,6 +843,8 @@ class Products {
 		if ( array_key_exists( 'sku', $body ) ) {
 			$product->set_sku( sanitize_text_field( $body['sku'] ) );
 		}
+
+		$this->apply_detail( $product, $body );
 
 		// This change originates in Nube360: we suppress the outgoing webhook
 		// for this specific operation to avoid the Nube360 -> plugin ->

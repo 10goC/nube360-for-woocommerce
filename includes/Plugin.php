@@ -81,6 +81,8 @@ final class Plugin {
 		new RestController();
 		new Webhooks();
 
+		add_filter( 'woocommerce_available_variation', array( Products::class, 'add_detail_to_available_variation' ), 10, 3 );
+
 		if ( is_admin() ) {
 			new Admin();
 		}

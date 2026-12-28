@@ -86,6 +86,12 @@ tests/unit, tests/integration
   (brand of the product + its category, else the nearest parent category), so changing the brand or the category of a
   product needs no event. Deleting a brand deletes its guides; deleting a category takes it out of the guides.
   `SizeGuides::init_hooks()` runs once (from `Plugin`); the REST controller only creates the class to call its methods.
+- Variant detail: a short text (32 characters at most) that tells apart variants with the same attribute values.
+  Nube360 sends it as `detail` (in `variant` when creating, in the body of `PUT /products/{id}/variants/{id}`; an empty
+  text clears it) and it is stored in the variation meta `_nube360_wc_detail` (`Products::DETAIL_META`). The product page
+  data (`woocommerce_available_variation`) carries it as `nube360_detail` and, escaped, at the end of
+  `variation_description` so any theme shows it; the filter `nube360_wc_detail_in_variation_description` turns that off
+  for a theme that draws `nube360_detail` by itself.
 - Creating products is idempotent by SKU; a family is found by `family_ref` (meta on the parent).
 - Only use WooCommerce CRUD objects (`wc_get_product()`, `wc_get_order()`): the plugin declares HPOS
   compatibility and must not touch `posts`/`postmeta` for orders.

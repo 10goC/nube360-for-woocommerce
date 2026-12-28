@@ -477,6 +477,117 @@ class ProductsTest extends TestCase {
 		$this->assertSame( 4, wc_get_product( $second['variant_id'] )->get_stock_quantity() );
 	}
 
+	/* ---------------------------------------------------------- variant detail */
+
+	public function test_it_stores_the_detail_of_a_new_variation() {
+		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
+		$body['variant']['detail'] = 'BLANCO/GRIS';
+
+		$result = $this->products->create( $body );
+
+		$this->assert_success( $result );
+		$this->assertSame( 'BLANCO/GRIS', wc_get_product( $result['variant_id'] )->get_meta( Products::DETAIL_META ) );
+	}
+
+	public function test_a_variation_without_detail_has_none() {
+		$result = $this->products->create( $this->variant_body( 'SH-RED-M', 'Red', 'M' ) );
+
+		$this->assertSame( '', wc_get_product( $result['variant_id'] )->get_meta( Products::DETAIL_META ) );
+	}
+
+	public function test_it_updates_and_clears_the_detail_of_a_variation() {
+		$first  = $this->products->create( $this->variant_body( 'SH-WHT-1', 'White', 'XXXL' ) );
+		$second = $this->products->create( $this->variant_body( 'SH-WHT-2', 'White', 'XXL' ) );
+
+		$this->products->update( $first['id'], $first['variant_id'], array( 'detail' => 'BLANCO/TURQUESA' ) );
+		wp_cache_flush();
+		$this->assertSame( 'BLANCO/TURQUESA', wc_get_product( $first['variant_id'] )->get_meta( Products::DETAIL_META ) );
+		$this->assertSame( '', wc_get_product( $second['variant_id'] )->get_meta( Products::DETAIL_META ), 'Siblings are left alone.' );
+
+		$this->products->update( $first['id'], $first['variant_id'], array( 'detail' => '' ) );
+		wp_cache_flush();
+		$this->assertSame( '', wc_get_product( $first['variant_id'] )->get_meta( Products::DETAIL_META ) );
+	}
+
+	public function test_the_detail_is_sanitized_and_cut_to_32_characters() {
+		$body                      = $this->variant_body( 'SH-WHT-LONG', 'White', 'XXXL' );
+		$body['variant']['detail'] = '<b>' . str_repeat( 'A', 40 ) . '</b>';
+
+		$result = $this->products->create( $body );
+
+		$this->assertSame( str_repeat( 'A', 32 ), wc_get_product( $result['variant_id'] )->get_meta( Products::DETAIL_META ) );
+	}
+
+	public function test_a_detail_that_is_not_text_is_ignored() {
+		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
+		$body['variant']['detail'] = 'WHITE/GREY';
+		$result                    = $this->products->create( $body );
+
+		$update = $this->products->update( $result['id'], $result['variant_id'], array( 'detail' => array( 'WHITE', 'GREY' ) ) );
+
+		$this->assertSame( array( 'success' => true ), $update );
+		wp_cache_flush();
+		$this->assertSame( 'WHITE/GREY', wc_get_product( $result['variant_id'] )->get_meta( Products::DETAIL_META ), 'An array leaves the detail as it was.' );
+	}
+
+	public function test_the_detail_travels_with_the_available_variation_data() {
+		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
+		$body['variant']['detail'] = 'BLANCO/GRIS';
+		$result                    = $this->products->create( $body );
+
+		wp_cache_flush();
+		$available = wc_get_product( $result['id'] )->get_available_variations();
+
+		$this->assertSame( 'BLANCO/GRIS', $available[0]['nube360_detail'] );
+	}
+
+	public function test_the_detail_is_shown_in_the_variation_description_of_a_generic_theme() {
+		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
+		$body['variant']['detail'] = 'WHITE/GREY';
+		$result                    = $this->products->create( $body );
+
+		wp_cache_flush();
+		$available = wc_get_product( $result['id'] )->get_available_variations();
+
+		$this->assertStringContainsString( '<p class="nube360-wc-detail">WHITE/GREY</p>', $available[0]['variation_description'] );
+	}
+
+	public function test_the_detail_is_escaped_in_the_variation_description() {
+		$result = $this->products->create( $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' ) );
+		$variation = wc_get_product( $result['variant_id'] );
+		$variation->update_meta_data( Products::DETAIL_META, '<i>X</i> & Y' );
+		$variation->save();
+
+		wp_cache_flush();
+		$available = wc_get_product( $result['id'] )->get_available_variations();
+
+		$this->assertStringContainsString( '&lt;i&gt;X&lt;/i&gt; &amp; Y', $available[0]['variation_description'] );
+		$this->assertStringNotContainsString( '<i>', $available[0]['variation_description'] );
+	}
+
+	public function test_a_variation_without_detail_keeps_its_description_as_it_was() {
+		$result = $this->products->create( $this->variant_body( 'SH-RED-M', 'Red', 'M' ) );
+
+		wp_cache_flush();
+		$available = wc_get_product( $result['id'] )->get_available_variations();
+
+		$this->assertStringNotContainsString( 'nube360-wc-detail', $available[0]['variation_description'] );
+	}
+
+	public function test_a_theme_can_turn_off_the_detail_in_the_variation_description() {
+		add_filter( 'nube360_wc_detail_in_variation_description', '__return_false' );
+		$body                      = $this->variant_body( 'SH-WHT-XXXL-1', 'White', 'XXXL' );
+		$body['variant']['detail'] = 'WHITE/GREY';
+		$result                    = $this->products->create( $body );
+
+		wp_cache_flush();
+		$available = wc_get_product( $result['id'] )->get_available_variations();
+		remove_filter( 'nube360_wc_detail_in_variation_description', '__return_false' );
+
+		$this->assertStringNotContainsString( 'nube360-wc-detail', $available[0]['variation_description'] );
+		$this->assertSame( 'WHITE/GREY', $available[0]['nube360_detail'], 'The raw value stays for custom themes.' );
+	}
+
 	public function test_a_variation_cannot_be_updated_through_another_family() {
 		$a = $this->products->create( $this->variant_body( 'A-1', 'Red', 'M', array( 'family_ref' => '1' ) ) );
 		$b = $this->products->create( $this->variant_body( 'B-1', 'Red', 'M', array( 'family_ref' => '2' ) ) );
