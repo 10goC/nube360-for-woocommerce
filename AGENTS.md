@@ -22,7 +22,9 @@ includes/Plugin.php           The Plugin class: boots every other class once Woo
 includes/                     One class per file, PSR-4: Nube360\WooCommerce\Products -> includes/Products.php
   RestController.php          Routes + the "no echo" guard for requests that modify data
   Products.php                WooCommerce <-> Nube360 product/variation mapping and CRUD
-  Webhooks.php                Outgoing events and the anti-loop guard (suppress/resume)
+  Webhooks.php                Outgoing events (hooks -> payload) and the anti-loop guard (suppress/resume)
+  Deliveries.php              Queue (Action Scheduler), retries and log of the outgoing events
+  DeliveriesAdmin.php         Notice, log table, order box and "Resend" for undelivered events
   Images.php                  Background image download (Action Scheduler)
   TaxId.php                   Tax ID field: registration form, My Account, user profile (user meta `nube360_wc_tax_id`)
   Attributes.php              Global attributes (pa_*), their values and groups: find-or-create, GET/PUT /attributes
@@ -59,6 +61,18 @@ tests/unit, tests/integration
   non-GET request until `shutdown`, because WooCommerce syncs the parent of a variable product
   deferred to `shutdown`. Code that changes products outside a REST request (the image job) must call
   `Webhooks::suppress_until_shutdown()` too.
+- **Outgoing events are queued, never sent during the request**: `Webhooks` only builds the payload and calls
+  `Deliveries::enqueue()`, which schedules the Action Scheduler action `nube360_wc_send_event` (group
+  `nube360-for-woocommerce`; args: payload, attempt). The same pending event is queued once. A response that is not 2xx
+  is retried after `Deliveries::delays()` (60 s, 5 min, 15 min, 30 min, 1 h, 2 h, 4 h, 8 h; filter
+  `nube360_wc_retry_delays`), so there is the first send plus one retry per wait; out of attempts it is left `failed`.
+  Every failed attempt goes to the WooCommerce log (source `nube360-for-woocommerce`, not tied to `WP_DEBUG`) and an
+  event not yet delivered stays in the option `nube360_wc_deliveries` (the log on the settings screen, with "Resend", and
+  the admin notice). `order.created` also keeps its status in the order meta `_nube360_wc_sync_status`
+  (pending / sent / failed) and shows it in a box on the order screen with a manual resend. Both checkouts notify:
+  classic (`woocommerce_checkout_order_processed`) and block (`woocommerce_store_api_checkout_order_processed`); an order
+  that already has a status is not queued again. Without Action Scheduler the event is sent right away, once.
+  Nube360 answers non-2xx when it could not register an order, and 200 when it already had it, so retrying is safe.
 - Attribute values have a group (`group` in the `values` pairs of a variant and in `/attributes`). Nube360
   identifies a value by attribute + group + title, so the same title can exist in two groups: each pair is a
   different term. The slug only has to be unique (variations reference it): `Attributes::slug_for()` gives the

@@ -1,8 +1,9 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Nube360 for WooCommerce 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/NB-15-tablas-de-talles-ecommerce\n"
-"POT-Creation-Date: 2026-12-05T23:39:10+00:00\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/nube360-for-woocommerce\n"
+"POT-Creation-Date: 2026-12-29T15:54:17+00:00\n"
 "PO-Revision-Date: 2026-09-25 19:23\n"
 "Last-Translator: Nube360\n"
 "Language-Team: Nube360\n"
@@ -15,7 +16,7 @@ msgstr ""
 
 #. Author of the plugin
 #: nube360-for-woocommerce.php includes/Admin.php:71 includes/Admin.php:72
-#: includes/TaxId.php:236
+#: includes/DeliveriesAdmin.php:179 includes/TaxId.php:242
 msgid "Nube360"
 msgstr "Nube360"
 
@@ -79,31 +80,31 @@ msgstr "%1$d pendientes, %2$d fallidas"
 msgid "View scheduled actions"
 msgstr "Ver acciones programadas"
 
-#: includes/Admin.php:265
+#: includes/Admin.php:267
 msgid "Nube360 instance URL"
 msgstr "URL de la instancia Nube360"
 
-#: includes/Admin.php:276
+#: includes/Admin.php:278
 msgid "Base URL of your Nube360 instance, without a trailing slash."
 msgstr "URL base de tu instancia de Nube360, sin barra final."
 
-#: includes/Admin.php:281
+#: includes/Admin.php:283
 msgid "API key"
 msgstr "Clave de API"
 
-#: includes/Admin.php:290
+#: includes/Admin.php:292
 msgid "64-character key provided by Nube360"
 msgstr "Clave de 64 caracteres provista por Nube360"
 
-#: includes/Admin.php:293
+#: includes/Admin.php:295
 msgid "Generate it from the Nube360 dashboard (E-commerce > Integrations)."
 msgstr "La generás desde el dashboard de Nube360 (Ecommerce > Integraciones)."
 
-#: includes/Admin.php:300
+#: includes/Admin.php:302
 msgid "Save changes"
 msgstr "Guardar cambios"
 
-#: includes/Admin.php:303
+#: includes/Admin.php:305
 msgid "Test connection"
 msgstr "Probar conexión"
 
@@ -260,6 +261,92 @@ msgstr "El nombre de la categoría es obligatorio."
 msgid "The category does not exist."
 msgstr "La categoría indicada no existe."
 
+#: includes/Deliveries.php:189
+msgid "No answer from Nube360."
+msgstr "Nube360 no respondió."
+
+#: includes/Deliveries.php:276
+msgid "Dismissed from the log."
+msgstr "Descartado desde el registro."
+
+#: includes/DeliveriesAdmin.php:74
+msgid "Nube360 for WooCommerce:"
+msgstr "Nube360 for WooCommerce:"
+
+#. translators: 1: number of events that Nube360 has not received, 2: number of them that ran out of attempts
+#: includes/DeliveriesAdmin.php:78
+#, php-format
+msgid "%1$d notice(s) have not reached Nube360 (%2$d out of attempts). Orders and stock changes may be missing there."
+msgstr "%1$d aviso(s) no llegaron a Nube360 (%2$d sin más intentos). Es posible que allí falten pedidos y cambios de stock."
+
+#: includes/DeliveriesAdmin.php:84
+msgid "View the log"
+msgstr "Ver el registro"
+
+#: includes/DeliveriesAdmin.php:100
+msgid "Notices not delivered to Nube360"
+msgstr "Avisos no entregados a Nube360"
+
+#: includes/DeliveriesAdmin.php:101
+msgid "Each notice is retried automatically; the ones out of attempts need to be resent by hand. They leave this list when Nube360 receives them."
+msgstr "Cada aviso se reintenta automáticamente; los que se quedaron sin intentos hay que reenviarlos a mano. Salen de esta lista cuando Nube360 los recibe."
+
+#: includes/DeliveriesAdmin.php:105
+msgid "Event"
+msgstr "Evento"
+
+#: includes/DeliveriesAdmin.php:106
+msgid "Id"
+msgstr "Id"
+
+#: includes/DeliveriesAdmin.php:107
+msgid "Status"
+msgstr "Estado"
+
+#: includes/DeliveriesAdmin.php:108
+msgid "Attempts"
+msgstr "Intentos"
+
+#: includes/DeliveriesAdmin.php:109
+msgid "Last error"
+msgstr "Último error"
+
+#: includes/DeliveriesAdmin.php:119
+msgid "Failed"
+msgstr "Fallido"
+
+#: includes/DeliveriesAdmin.php:119
+msgid "Retrying"
+msgstr "Reintentando"
+
+#: includes/DeliveriesAdmin.php:147
+msgid "Resend"
+msgstr "Reenviar"
+
+#: includes/DeliveriesAdmin.php:163
+msgid "Dismiss"
+msgstr "Descartar"
+
+#: includes/DeliveriesAdmin.php:199
+msgid "Pending: waiting to be sent to Nube360."
+msgstr "Pendiente: esperando a enviarse a Nube360."
+
+#: includes/DeliveriesAdmin.php:200
+msgid "Sent to Nube360."
+msgstr "Enviado a Nube360."
+
+#: includes/DeliveriesAdmin.php:201
+msgid "Failed: Nube360 did not receive this order."
+msgstr "Fallido: Nube360 no recibió este pedido."
+
+#: includes/DeliveriesAdmin.php:205
+msgid "This order was not sent to Nube360."
+msgstr "Este pedido no se envió a Nube360."
+
+#: includes/DeliveriesAdmin.php:225 includes/DeliveriesAdmin.php:246
+msgid "You do not have permission to do this."
+msgstr "No tienes permiso para hacer esto."
+
 #. translators: %d: HTTP status code
 #: includes/HttpClient.php:153
 #, php-format
@@ -288,41 +375,41 @@ msgstr "No se pudo descargar ninguna imagen del producto %1$d tras %2$d intentos
 msgid "The requested order does not exist."
 msgstr "El pedido indicado no existe."
 
-#: includes/Plugin.php:109
+#: includes/Plugin.php:113
 msgid "Nube360 for WooCommerce requires WooCommerce to be installed and active. The plugin stays inactive until then."
 msgstr "Nube360 for WooCommerce requiere que WooCommerce esté instalado y activo para funcionar. El plugin permanece inactivo hasta entonces."
 
-#: includes/Products.php:221
+#: includes/Products.php:234
 msgid "The \"title\" field is required."
 msgstr "El campo \"title\" es obligatorio."
 
-#: includes/Products.php:231
+#: includes/Products.php:244
 msgid "The \"variant.sku\" field is required."
 msgstr "El campo \"variant.sku\" es obligatorio."
 
-#: includes/Products.php:307
+#: includes/Products.php:320
 msgid "The batch has no items."
 msgstr "El lote no trae ítems."
 
 #. translators: %d: maximum number of items per batch
-#: includes/Products.php:316
+#: includes/Products.php:329
 #, php-format
 msgid "The batch exceeds the maximum of %d items."
 msgstr "El lote supera el máximo de %d ítems."
 
-#: includes/Products.php:521
+#: includes/Products.php:534
 msgid "The given product does not exist or is not a family with variants."
 msgstr "El producto indicado no existe o no es una familia con variantes."
 
-#: includes/Products.php:865
+#: includes/Products.php:935
 msgid "The given product/variant could not be deleted."
 msgstr "No se pudo borrar el producto/variante indicado."
 
-#: includes/Products.php:1061
+#: includes/Products.php:1131
 msgid "The given product or variant does not exist."
 msgstr "El producto o variante indicado no existe."
 
-#: includes/Products.php:1074
+#: includes/Products.php:1144
 msgid "The batch item is not valid."
 msgstr "El ítem del lote no es válido."
 
@@ -382,18 +469,18 @@ msgstr "Seleccionar imagen"
 msgid "Remove image"
 msgstr "Quitar imagen"
 
-#: includes/TaxId.php:151
+#: includes/TaxId.php:157
 msgid "Please enter your national ID / tax number."
 msgstr "Introduce tu DNI o CUIT."
 
-#: includes/TaxId.php:154
+#: includes/TaxId.php:160
 msgid "The national ID / tax number you entered is not valid."
 msgstr "El DNI o CUIT introducido no es válido."
 
-#: includes/TaxId.php:239 includes/TaxId.php:308
+#: includes/TaxId.php:245 includes/TaxId.php:314
 msgid "National ID / tax number"
 msgstr "DNI o CUIT"
 
-#: includes/TaxId.php:242
+#: includes/TaxId.php:248
 msgid "Used to match this customer with a Nube360 customer."
 msgstr "Se usa para vincular a este cliente con un cliente de Nube360."

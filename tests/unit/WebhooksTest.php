@@ -29,7 +29,10 @@ class WebhooksTest extends TestCase {
 				return 'nube360_url' === $name ? 'https://erp.test/nube360/acme/' : ( 'nube360_api_key' === $name ? 'k3y' : $default );
 			}
 		);
+		Functions\when( 'delete_option' )->justReturn( true );
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		// Without Action Scheduler (not loaded in unit tests) an event is sent right away.
+		Functions\when( 'wc_get_order' )->justReturn( false );
 		Functions\when( 'wp_remote_request' )->alias(
 			function ( $url, $args ) {
 				$this->sent[] = array(
@@ -54,6 +57,7 @@ class WebhooksTest extends TestCase {
 
 	public function test_it_hooks_into_the_woocommerce_events() {
 		Actions\expectAdded( 'woocommerce_checkout_order_processed' )->once();
+		Actions\expectAdded( 'woocommerce_store_api_checkout_order_processed' )->once();
 		Actions\expectAdded( 'woocommerce_update_product' )->once();
 		Actions\expectAdded( 'woocommerce_update_product_variation' )->once();
 		Actions\expectAdded( 'woocommerce_product_set_stock' )->once();
@@ -111,6 +115,15 @@ class WebhooksTest extends TestCase {
 		$this->assertSame( 'https://erp.test/nube360/acme/ecommerce/notifications/central', $this->sent[0]['url'] );
 		$this->assertSame( array( 'event' => 'order.created', 'id' => '77' ), $this->sent[0]['body'] );
 		$this->assertSame( 'Bearer k3y', $this->sent[0]['headers']['Authorization'] );
+	}
+
+	public function test_an_order_of_the_block_checkout_is_notified_with_only_its_id() {
+		$order = Mockery::mock( 'WC_Order' );
+		$order->shouldReceive( 'get_id' )->andReturn( 78 );
+
+		( new Webhooks() )->notify_new_block_order( $order );
+
+		$this->assertSame( array( 'event' => 'order.created', 'id' => '78' ), $this->sent[0]['body'] );
 	}
 
 	public function test_a_zero_order_id_is_ignored() {

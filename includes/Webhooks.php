@@ -42,6 +42,8 @@ class Webhooks {
 	 */
 	public function __construct() {
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'notify_new_order' ), 10, 1 );
+		// The block checkout (Store API) does not fire the classic hook.
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'notify_new_block_order' ), 10, 1 );
 
 		add_action( 'woocommerce_update_product', array( $this, 'notify_product_updated' ), 10, 1 );
 		add_action( 'woocommerce_update_product_variation', array( $this, 'notify_product_updated' ), 10, 1 );
@@ -298,6 +300,19 @@ class Webhooks {
 	}
 
 	/**
+	 * The woocommerce_store_api_checkout_order_processed hook (block checkout):
+	 * same event as the classic checkout, but the hook passes the order and not
+	 * its id.
+	 *
+	 * @param \WC_Order $order The newly created order.
+	 */
+	public function notify_new_block_order( $order ) {
+		if ( is_a( $order, 'WC_Order' ) ) {
+			$this->notify_new_order( $order->get_id() );
+		}
+	}
+
+	/**
 	 * The woocommerce_update_product / woocommerce_update_product_variation
 	 * hooks: notifies "product.updated".
 	 *
@@ -362,25 +377,12 @@ class Webhooks {
 	}
 
 	/**
-	 * Makes the POST to {nube360_url}/ecommerce/notifications/central.
-	 * It does not fail the WordPress request if Nube360 does not respond: it
-	 * only logs it to the debug log when WP_DEBUG is on.
+	 * Queues an event for Nube360 (see Deliveries): the request that caused it
+	 * does not wait for the ERP, and a failed delivery is retried.
 	 *
 	 * @param array $payload Body to send.
 	 */
 	private function notify( $payload ) {
-		$url = trim( (string) get_option( 'nube360_url', '' ) );
-
-		if ( '' === $url ) {
-			return;
-		}
-
-		$client = new HttpClient();
-		$result = $client->post( 'ecommerce/notifications/central', $payload );
-
-		if ( ! $result['success'] && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log( sprintf( 'Nube360 for WooCommerce: failed to notify %s (%s)', $payload['event'], $result['error'] ) );
-		}
+		Deliveries::enqueue( $payload );
 	}
 }
