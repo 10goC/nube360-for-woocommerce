@@ -7,6 +7,7 @@
 
 namespace Nube360\WooCommerce\Tests\Integration;
 
+use Nube360\WooCommerce\Deliveries;
 use Nube360\WooCommerce\Products;
 use Nube360\WooCommerce\Webhooks;
 use ReflectionProperty;
@@ -36,8 +37,21 @@ abstract class TestCase extends WP_UnitTestCase {
 		'body' => '{"success":true}',
 	);
 
+	/**
+	 * Whether the first attempt of a queued event runs as soon as it is queued,
+	 * as if the Action Scheduler runner were instant. The tests that look at the
+	 * queue itself (DeliveriesTest) turn it off.
+	 *
+	 * @var bool
+	 */
+	protected $queue_runs_inline = true;
+
 	public function set_up() {
 		parent::set_up();
+
+		if ( $this->queue_runs_inline ) {
+			add_action( 'action_scheduler_stored_action', array( $this, 'run_first_attempt_now' ) );
+		}
 
 		update_option( 'nube360_url', self::ERP_URL );
 		update_option( 'nube360_api_key', self::API_KEY );
@@ -51,6 +65,7 @@ abstract class TestCase extends WP_UnitTestCase {
 
 	public function tear_down() {
 		remove_filter( 'pre_http_request', array( $this, 'intercept_erp_requests' ), 10 );
+		remove_action( 'action_scheduler_stored_action', array( $this, 'run_first_attempt_now' ) );
 		$this->reset_plugin_static_state();
 		$this->unregister_attribute_taxonomies();
 
@@ -95,6 +110,63 @@ abstract class TestCase extends WP_UnitTestCase {
 			}
 		}
 		return $events;
+	}
+
+	/**
+	 * Hooked on `action_scheduler_stored_action`: runs the first attempt of an
+	 * outgoing event right away. Retries are left to the test.
+	 *
+	 * @param int $action_id Id of the stored action.
+	 */
+	public function run_first_attempt_now( $action_id ) {
+		$action = \ActionScheduler::store()->fetch_action( $action_id );
+		$args   = $action->get_args();
+		if ( Deliveries::HOOK === $action->get_hook() && isset( $args[1] ) && 1 === $args[1] ) {
+			\ActionScheduler_QueueRunner::instance()->process_action( $action_id );
+		}
+	}
+
+	/**
+	 * Runs, once, every pending outgoing-event action, whatever its schedule
+	 * (the real queue runner would wait for the retry delay). Retries that the
+	 * run schedules are left pending.
+	 *
+	 * @return int How many actions ran.
+	 */
+	protected function run_queued_events() {
+		$ids = \ActionScheduler::store()->query_actions(
+			array(
+				'hook'     => Deliveries::HOOK,
+				'status'   => \ActionScheduler_Store::STATUS_PENDING,
+				'per_page' => -1,
+			)
+		);
+		foreach ( $ids as $id ) {
+			\ActionScheduler_QueueRunner::instance()->process_action( $id );
+		}
+		return count( $ids );
+	}
+
+	/**
+	 * Pending outgoing-event actions as {args, timestamp}, oldest first.
+	 *
+	 * @return array[]
+	 */
+	protected function queued_events() {
+		$queued = array();
+		foreach ( \ActionScheduler::store()->query_actions( array( 'hook' => Deliveries::HOOK, 'status' => \ActionScheduler_Store::STATUS_PENDING, 'per_page' => -1 ) ) as $id ) {
+			$action   = \ActionScheduler::store()->fetch_action( $id );
+			$date     = $action->get_schedule()->get_date();
+			$queued[] = array(
+				'args'      => $action->get_args(),
+				// An async action has no date: it runs as soon as it can.
+				'timestamp' => $date ? $date->getTimestamp() : 0,
+			);
+		}
+		usort( $queued, function ( $a, $b ) {
+			return $a['timestamp'] - $b['timestamp'];
+		} );
+		return $queued;
 	}
 
 	/**

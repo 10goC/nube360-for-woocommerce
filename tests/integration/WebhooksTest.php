@@ -129,18 +129,14 @@ class WebhooksTest extends TestCase {
 	public function test_a_failing_erp_does_not_break_the_woocommerce_save() {
 		$product = $this->simple_product();
 		$this->erp_response = array( 'code' => 500, 'body' => 'Internal Server Error' );
-		$log                = tempnam( sys_get_temp_dir(), 'nube360-log' );
-		$previous_log       = ini_set( 'error_log', $log ); // phpcs:ignore WordPress.PHP.IniSet
 
 		$product->set_name( 'Big mug' );
 		$saved = $product->save();
 
-		ini_set( 'error_log', $previous_log ); // phpcs:ignore WordPress.PHP.IniSet
-		$logged = file_get_contents( $log );
-		unlink( $log );
-
 		$this->assertGreaterThan( 0, $saved );
-		$this->assertStringContainsString( 'failed to notify product.updated', $logged, 'The failure is logged (WP_DEBUG is on).' );
+		$entries = \Nube360\WooCommerce\Deliveries::entries();
+		$this->assertSame( 'product.updated', $entries[0]['event'], 'The failure is kept for the retry and the admin, whatever WP_DEBUG says.' );
+		$this->assertSame( 'retrying', $entries[0]['status'] );
 	}
 
 	/* --------------------------------------------------------- no echo to Nube360 */

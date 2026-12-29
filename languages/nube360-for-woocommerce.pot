@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Nube360 for WooCommerce 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/NB-15-tablas-de-talles-ecommerce\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/nube360-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T23:39:10+00:00\n"
+"POT-Creation-Date: 2026-12-29T02:45:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: nube360-for-woocommerce\n"
@@ -18,7 +18,8 @@ msgstr ""
 #: nube360-for-woocommerce.php
 #: includes/Admin.php:71
 #: includes/Admin.php:72
-#: includes/TaxId.php:236
+#: includes/DeliveriesAdmin.php:152
+#: includes/TaxId.php:242
 msgid "Nube360"
 msgstr ""
 
@@ -82,31 +83,31 @@ msgstr ""
 msgid "View scheduled actions"
 msgstr ""
 
-#: includes/Admin.php:265
+#: includes/Admin.php:267
 msgid "Nube360 instance URL"
 msgstr ""
 
-#: includes/Admin.php:276
+#: includes/Admin.php:278
 msgid "Base URL of your Nube360 instance, without a trailing slash."
 msgstr ""
 
-#: includes/Admin.php:281
+#: includes/Admin.php:283
 msgid "API key"
 msgstr ""
 
-#: includes/Admin.php:290
+#: includes/Admin.php:292
 msgid "64-character key provided by Nube360"
 msgstr ""
 
-#: includes/Admin.php:293
+#: includes/Admin.php:295
 msgid "Generate it from the Nube360 dashboard (E-commerce > Integrations)."
 msgstr ""
 
-#: includes/Admin.php:300
+#: includes/Admin.php:302
 msgid "Save changes"
 msgstr ""
 
-#: includes/Admin.php:303
+#: includes/Admin.php:305
 msgid "Test connection"
 msgstr ""
 
@@ -272,6 +273,84 @@ msgstr ""
 msgid "The category does not exist."
 msgstr ""
 
+#: includes/Deliveries.php:146
+msgid "No answer from Nube360."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:66
+msgid "Nube360 for WooCommerce:"
+msgstr ""
+
+#. translators: 1: number of events that Nube360 has not received, 2: number of them that ran out of attempts
+#: includes/DeliveriesAdmin.php:70
+#, php-format
+msgid "%1$d notice(s) have not reached Nube360 (%2$d out of attempts). Orders and stock changes may be missing there."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:76
+msgid "View the log"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:92
+msgid "Notices not delivered to Nube360"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:93
+msgid "Each notice is retried automatically; the ones out of attempts need to be resent by hand. They leave this list when Nube360 receives them."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:97
+msgid "Event"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:98
+msgid "Id"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:99
+msgid "Status"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:100
+msgid "Attempts"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:101
+msgid "Last error"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:111
+msgid "Failed"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:111
+msgid "Retrying"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:136
+msgid "Resend"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:172
+msgid "Pending: waiting to be sent to Nube360."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:173
+msgid "Sent to Nube360."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:174
+msgid "Failed: Nube360 did not receive this order."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:178
+msgid "This order was not sent to Nube360."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:198
+msgid "You do not have permission to do this."
+msgstr ""
+
 #. translators: %d: HTTP status code
 #: includes/HttpClient.php:153
 #, php-format
@@ -300,41 +379,41 @@ msgstr ""
 msgid "The requested order does not exist."
 msgstr ""
 
-#: includes/Plugin.php:109
+#: includes/Plugin.php:113
 msgid "Nube360 for WooCommerce requires WooCommerce to be installed and active. The plugin stays inactive until then."
 msgstr ""
 
-#: includes/Products.php:221
+#: includes/Products.php:234
 msgid "The \"title\" field is required."
 msgstr ""
 
-#: includes/Products.php:231
+#: includes/Products.php:244
 msgid "The \"variant.sku\" field is required."
 msgstr ""
 
-#: includes/Products.php:307
+#: includes/Products.php:320
 msgid "The batch has no items."
 msgstr ""
 
 #. translators: %d: maximum number of items per batch
-#: includes/Products.php:316
+#: includes/Products.php:329
 #, php-format
 msgid "The batch exceeds the maximum of %d items."
 msgstr ""
 
-#: includes/Products.php:521
+#: includes/Products.php:534
 msgid "The given product does not exist or is not a family with variants."
 msgstr ""
 
-#: includes/Products.php:865
+#: includes/Products.php:935
 msgid "The given product/variant could not be deleted."
 msgstr ""
 
-#: includes/Products.php:1061
+#: includes/Products.php:1131
 msgid "The given product or variant does not exist."
 msgstr ""
 
-#: includes/Products.php:1074
+#: includes/Products.php:1144
 msgid "The batch item is not valid."
 msgstr ""
 
@@ -399,19 +478,19 @@ msgstr ""
 msgid "Remove image"
 msgstr ""
 
-#: includes/TaxId.php:151
+#: includes/TaxId.php:157
 msgid "Please enter your national ID / tax number."
 msgstr ""
 
-#: includes/TaxId.php:154
+#: includes/TaxId.php:160
 msgid "The national ID / tax number you entered is not valid."
 msgstr ""
 
-#: includes/TaxId.php:239
-#: includes/TaxId.php:308
+#: includes/TaxId.php:245
+#: includes/TaxId.php:314
 msgid "National ID / tax number"
 msgstr ""
 
-#: includes/TaxId.php:242
+#: includes/TaxId.php:248
 msgid "Used to match this customer with a Nube360 customer."
 msgstr ""

@@ -256,6 +256,8 @@ class Admin {
 				</p>
 			<?php endif; ?>
 
+			<?php DeliveriesAdmin::render_log(); ?>
+
 			<form method="post" action="">
 				<?php wp_nonce_field( self::NONCE_ACTION, 'nube360_wc_nonce' ); ?>
 

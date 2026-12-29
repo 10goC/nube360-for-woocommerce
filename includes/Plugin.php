@@ -80,11 +80,13 @@ final class Plugin {
 		( new SizeGuides() )->init_hooks();
 		new RestController();
 		new Webhooks();
+		new Deliveries();
 
 		add_filter( 'woocommerce_available_variation', array( Products::class, 'add_detail_to_available_variation' ), 10, 3 );
 
 		if ( is_admin() ) {
 			new Admin();
+			new DeliveriesAdmin();
 		}
 	}
 
