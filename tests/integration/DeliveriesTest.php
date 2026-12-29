@@ -333,15 +333,37 @@ class DeliveriesTest extends TestCase {
 		$this->assertCount( 1, Deliveries::entries(), 'Removing one entry does not touch the other.' );
 	}
 
+	public function test_an_attempt_in_progress_when_the_entry_is_dismissed_does_not_bring_it_back() {
+		$payload = array( 'event' => 'stock.updated', 'id' => '55' );
+		$this->erp_down();
+		Deliveries::enqueue( $payload );
+		$this->run_queued_events(); // First attempt fails: a retry waits and the entry is "retrying".
+		$retry = $this->queued_events();
+		$this->assertSame( 2, $retry[0]['args'][1] );
+		$ids = \ActionScheduler::store()->query_actions( array( 'hook' => Deliveries::HOOK, 'status' => \ActionScheduler_Store::STATUS_PENDING ) );
+		\ActionScheduler::store()->log_execution( $ids[0] ); // The retry is being sent right now.
+
+		Deliveries::dismiss( Deliveries::key_of( Deliveries::entries()[0] ) );
+		( new Deliveries() )->process( $payload, 2 ); // ...and it fails after the dismissal.
+
+		$this->assertSame( array(), Deliveries::entries(), 'The dismissed entry stays out of the log.' );
+		$this->assertSame( array(), $this->queued_events(), 'No new retry chain.' );
+	}
+
+	/**
+	 * Runs in its own process: it defines WP_UNINSTALL_PLUGIN, which would
+	 * stay defined for every later test.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
 	public function test_uninstalling_removes_the_log_and_the_queued_events() {
 		$this->erp_down();
 		Deliveries::enqueue( array( 'event' => 'stock.updated', 'id' => '1' ) );
 		$this->run_queued_events();
 		$this->assertNotEmpty( Deliveries::entries() );
 
-		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', 'nube360-for-woocommerce/nube360-for-woocommerce.php' );
-		}
+		define( 'WP_UNINSTALL_PLUGIN', 'nube360-for-woocommerce/nube360-for-woocommerce.php' );
 		include dirname( __DIR__, 2 ) . '/uninstall.php';
 
 		$this->assertSame( array(), Deliveries::entries() );

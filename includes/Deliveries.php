@@ -60,6 +60,14 @@ class Deliveries {
 	const OPTION_PREFIX = 'nube360_wc_delivery_';
 
 	/**
+	 * Prefix of the short-lived marks that tell an attempt running right now
+	 * that its entry was dismissed.
+	 *
+	 * @var string
+	 */
+	const DISMISSED_PREFIX = 'nube360_wc_dismissed_';
+
+	/**
 	 * How many events the log keeps (the oldest go first).
 	 *
 	 * @var int
@@ -190,6 +198,12 @@ class Deliveries {
 
 		self::log_failure( $payload, $attempt, $error, $retry );
 
+		// Dismissed while this attempt was running: it must not come back to the log or retry.
+		if ( get_transient( self::DISMISSED_PREFIX . self::key_of( self::entry_of( $payload ) ) ) ) {
+			delete_transient( self::DISMISSED_PREFIX . self::key_of( self::entry_of( $payload ) ) );
+			return;
+		}
+
 		if ( $retry ) {
 			// A newer send of the same event may be waiting already: it covers this one.
 			if ( ! self::has_pending( $payload ) ) {
@@ -276,9 +290,25 @@ class Deliveries {
 				self::set_order_status( $order, 'failed', __( 'Dismissed from the log.', 'nube360-for-woocommerce' ) );
 			}
 
+			// An attempt that is running now cannot be cancelled: it will see this mark when it fails.
+			set_transient( self::DISMISSED_PREFIX . $key, 1, HOUR_IN_SECONDS );
 			delete_option( self::OPTION_PREFIX . $key );
 			return;
 		}
+	}
+
+	/**
+	 * Identity of an event (the fields that make its log key).
+	 *
+	 * @param array $payload Event payload.
+	 * @return array
+	 */
+	private static function entry_of( $payload ) {
+		return array(
+			'event'      => (string) $payload['event'],
+			'id'         => (string) $payload['id'],
+			'variant_id' => isset( $payload['variant_id'] ) ? (string) $payload['variant_id'] : '',
+		);
 	}
 
 	/**
