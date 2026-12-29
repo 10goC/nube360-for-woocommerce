@@ -91,14 +91,16 @@ tests/unit, tests/integration
   creating a new one; a move that would duplicate a value in the new group is skipped and listed in `conflicts`. The storefront filter does
   not query products: its links use WooCommerce's layered-navigation parameters (`filter_{attr}=a,b` +
   `query_type_{attr}=or`) and a group link just lists all the slugs of its values.
-- Size guides: Nube360 sends each guide (`brand_id`, `category_ids`, `image`, `image_name`, optional `id`) with
+- Size guides: Nube360 sends each guide (`brand_id`, `image`, `image_name`, optional `id`) with
   `POST /size-guides` and deletes it with `DELETE /size-guides/{id}`; the `id` is the only link, so Nube360 stores it.
-  The guide is a private post (`nube360_size_guide`) with the brand and category term ids in meta and the chart as
+  A brand has one guide: a `POST` without `id` updates the guide the brand already has, and a `POST` that moves a guide
+  to a brand that has another one deletes the other. A `category_ids` field from an older Nube360 is ignored.
+  The guide is a private post (`nube360_size_guide`) with the brand term id in meta and the chart as
   its featured image. The image is downloaded in the background (Action Scheduler, hook
   `nube360_wc_assign_size_guide_image`, 3 attempts; the old image stays if it fails) so the request answers right away;
   a guide without its image renders nothing. Which guide applies is decided when `[nube360_size_guide]` renders
-  (brand of the product + its category, else the nearest parent category), so changing the brand or the category of a
-  product needs no event. Deleting a brand deletes its guides; deleting a category takes it out of the guides.
+  (the guide of the brand of the product, whatever its category), so changing the brand of a
+  product needs no event. Deleting a brand deletes its guide; deleting a category does not touch the guides.
   `SizeGuides::init_hooks()` runs once (from `Plugin`); the REST controller only creates the class to call its methods.
 - Variant detail: a short text (32 characters at most) that tells apart variants with the same attribute values.
   Nube360 sends it as `detail` (in `variant` when creating, in the body of `PUT /products/{id}/variants/{id}`; an empty
