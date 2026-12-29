@@ -421,10 +421,6 @@ msgstr "Guías de talles"
 msgid "The brand of the size guide does not exist."
 msgstr "La marca de la guía de talles no existe."
 
-#: includes/SizeGuides.php:105
-msgid "The size guide needs at least one existing category."
-msgstr "La guía de talles necesita al menos una categoría existente."
-
 #: includes/SizeGuides.php:109
 msgid "The image of the size guide is required."
 msgstr "La imagen de la guía de talles es obligatoria."

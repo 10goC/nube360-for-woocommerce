@@ -161,8 +161,7 @@ class RestController {
 				'callback'            => array( $this, 'post_size_guides' ),
 				'permission_callback' => array( Auth::class, 'check_permission' ),
 				'args'                => array(
-					'brand_id'     => array( 'required' => true ),
-					'category_ids' => array( 'required' => true ),
+					'brand_id' => array( 'required' => true ),
 				),
 			)
 		);
@@ -401,9 +400,9 @@ class RestController {
 	/**
 	 * POST /size-guides
 	 *
-	 * Body {"brand_id": "<term id>", "category_ids": ["<term id>"], "image":
-	 * "<url>", "image_name": "...", "id": "<guide id>"}: with the id of an
-	 * existing guide, updates it; otherwise creates it. Returns {id}.
+	 * Body {"brand_id": "<term id>", "image": "<url>", "image_name": "...",
+	 * "id": "<guide id>"}: a brand has one guide, so it updates the guide of
+	 * the brand (or the one with that id); otherwise creates it. Returns {id}.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 *
@@ -413,7 +412,6 @@ class RestController {
 		return $this->respond(
 			( new SizeGuides() )->sync(
 				$request->get_param( 'brand_id' ),
-				(array) $request->get_param( 'category_ids' ),
 				(string) $request->get_param( 'image' ),
 				$request->get_param( 'id' ),
 				(string) $request->get_param( 'image_name' )

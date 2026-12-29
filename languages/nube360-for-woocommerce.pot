@@ -434,10 +434,6 @@ msgstr ""
 msgid "The brand of the size guide does not exist."
 msgstr ""
 
-#: includes/SizeGuides.php:105
-msgid "The size guide needs at least one existing category."
-msgstr ""
-
 #: includes/SizeGuides.php:109
 msgid "The image of the size guide is required."
 msgstr ""
