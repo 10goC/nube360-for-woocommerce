@@ -51,11 +51,13 @@ class Deliveries {
 	const META_ERROR = '_nube360_wc_sync_error';
 
 	/**
-	 * Option with the events that were not delivered yet (log).
+	 * Prefix of the options that hold the events not delivered yet (the log):
+	 * one option per event, so two requests never overwrite each other's
+	 * entries.
 	 *
 	 * @var string
 	 */
-	const OPTION = 'nube360_wc_deliveries';
+	const OPTION_PREFIX = 'nube360_wc_delivery_';
 
 	/**
 	 * How many events the log keeps (the oldest go first).
@@ -87,8 +89,10 @@ class Deliveries {
 
 	/**
 	 * Queues an event. The same pending event is not queued twice (a stock
-	 * edited several times, an order that fires both checkout hooks): the
-	 * ERP reads the current data when it receives it.
+	 * edited several times, an order that fires both checkout hooks, a retry
+	 * already waiting): the ERP reads the current data when it receives it.
+	 * An event that is being sent right now does not count as pending: the
+	 * ERP may have read the item already, so the new change needs its own send.
 	 *
 	 * @param array $payload Body to send ({event, id, variant_id?}).
 	 * @param bool  $force   Queue it even if its order already has a status
@@ -109,15 +113,42 @@ class Deliveries {
 
 		if ( ! self::can_queue() ) {
 			// Without Action Scheduler it is sent right away, as before the queue existed.
-			( new self() )->process( $payload, 1 );
+			self::deliver( $payload, 1 );
 			return;
 		}
 
-		if ( as_has_scheduled_action( self::HOOK, array( $payload, 1 ), self::GROUP ) ) {
+		if ( self::has_pending( $payload ) ) {
 			return;
 		}
 
 		as_enqueue_async_action( self::HOOK, array( $payload, 1 ), self::GROUP );
+	}
+
+	/**
+	 * Whether the event waits in the queue, as a first send or as any retry.
+	 * Actions that are running now do not count.
+	 *
+	 * @param array $payload Event payload.
+	 * @return bool
+	 */
+	private static function has_pending( $payload ) {
+		foreach ( range( 1, count( self::delays() ) + 1 ) as $attempt ) {
+			$found = as_get_scheduled_actions(
+				array(
+					'hook'     => self::HOOK,
+					'args'     => array( $payload, $attempt ),
+					'group'    => self::GROUP,
+					'status'   => \ActionScheduler_Store::STATUS_PENDING,
+					'per_page' => 1,
+				),
+				'ids'
+			);
+			if ( ! empty( $found ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -128,6 +159,18 @@ class Deliveries {
 	 * @param int   $attempt Attempt number, from 1.
 	 */
 	public function process( $payload, $attempt = 1 ) {
+		self::deliver( $payload, $attempt );
+	}
+
+	/**
+	 * Sends the event (see process()). Static so that the fallback without
+	 * Action Scheduler does not need another instance, which would hook the
+	 * action a second time.
+	 *
+	 * @param array $payload Body to send.
+	 * @param int   $attempt Attempt number, from 1.
+	 */
+	private static function deliver( $payload, $attempt ) {
 		$attempt = max( 1, (int) $attempt );
 		$client  = new HttpClient();
 		$result  = $client->post( 'ecommerce/notifications/central', $payload );
@@ -148,7 +191,10 @@ class Deliveries {
 		self::log_failure( $payload, $attempt, $error, $retry );
 
 		if ( $retry ) {
-			as_schedule_single_action( time() + $delays[ $attempt - 1 ], self::HOOK, array( $payload, $attempt + 1 ), self::GROUP );
+			// A newer send of the same event may be waiting already: it covers this one.
+			if ( ! self::has_pending( $payload ) ) {
+				as_schedule_single_action( time() + $delays[ $attempt - 1 ], self::HOOK, array( $payload, $attempt + 1 ), self::GROUP );
+			}
 			self::record( $payload, 'retrying', $attempt, $error );
 			return;
 		}
@@ -193,12 +239,44 @@ class Deliveries {
 				$payload['variant_id'] = $entry['variant_id'];
 			}
 
+			self::enqueue( $payload, true );
+			return;
+		}
+	}
+
+	/**
+	 * Takes an event out of the log by hand and cancels what is still queued
+	 * for it. An order keeps its "failed" status, so it still shows that
+	 * Nube360 did not receive it.
+	 *
+	 * @param string $key Key of the entry (see entries()).
+	 */
+	public static function dismiss( $key ) {
+		foreach ( self::entries() as $entry ) {
+			if ( self::key_of( $entry ) !== $key ) {
+				continue;
+			}
+
+			$payload = array(
+				'event' => $entry['event'],
+				'id'    => $entry['id'],
+			);
+			if ( '' !== $entry['variant_id'] ) {
+				$payload['variant_id'] = $entry['variant_id'];
+			}
+
+			if ( self::can_queue() ) {
+				foreach ( range( 1, count( self::delays() ) + 1 ) as $attempt ) {
+					as_unschedule_all_actions( self::HOOK, array( $payload, $attempt ), self::GROUP );
+				}
+			}
+
 			$order = self::order_of( $payload );
 			if ( $order ) {
-				self::enqueue( $payload, true );
-			} elseif ( ! self::can_queue() || ! as_has_scheduled_action( self::HOOK, array( $payload, 1 ), self::GROUP ) ) {
-				self::can_queue() ? as_enqueue_async_action( self::HOOK, array( $payload, 1 ), self::GROUP ) : ( new self() )->process( $payload, 1 );
+				self::set_order_status( $order, 'failed', __( 'Dismissed from the log.', 'nube360-for-woocommerce' ) );
 			}
+
+			delete_option( self::OPTION_PREFIX . $key );
 			return;
 		}
 	}
@@ -209,12 +287,40 @@ class Deliveries {
 	 * @return array[] Each one: event, id, variant_id, status (retrying|failed), attempts, error, time.
 	 */
 	public static function entries() {
-		$entries = get_option( self::OPTION, array() );
-		if ( ! is_array( $entries ) ) {
-			return array();
+		return array_slice( self::all_entries(), 0, self::MAX_ENTRIES );
+	}
+
+	/**
+	 * Every entry stored, newest first (entries() keeps the newest ones).
+	 *
+	 * @return array[]
+	 */
+	private static function all_entries() {
+		global $wpdb;
+
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like( self::OPTION_PREFIX ) . '%'
+			)
+		);
+
+		$entries = array();
+		foreach ( (array) $rows as $row ) {
+			$entry = maybe_unserialize( $row->option_value );
+			if ( is_array( $entry ) && isset( $entry['event'], $entry['id'], $entry['variant_id'], $entry['time'] ) ) {
+				$entries[] = $entry;
+			}
 		}
 
-		return array_values( $entries );
+		usort(
+			$entries,
+			function ( $a, $b ) {
+				return $b['time'] - $a['time'];
+			}
+		);
+
+		return $entries;
 	}
 
 	/**
@@ -306,17 +412,12 @@ class Deliveries {
 			'time'       => time(),
 		);
 
-		$entries                           = get_option( self::OPTION, array() );
-		$entries                           = is_array( $entries ) ? $entries : array();
-		$entries[ self::key_of( $entry ) ] = $entry;
-		uasort(
-			$entries,
-			function ( $a, $b ) {
-				return $b['time'] - $a['time'];
-			}
-		);
+		update_option( self::OPTION_PREFIX . self::key_of( $entry ), $entry, false );
 
-		update_option( self::OPTION, array_slice( $entries, 0, self::MAX_ENTRIES, true ), false );
+		// The log keeps the newest entries only.
+		foreach ( array_slice( self::all_entries(), self::MAX_ENTRIES ) as $old ) {
+			delete_option( self::OPTION_PREFIX . self::key_of( $old ) );
+		}
 	}
 
 	/**
@@ -325,21 +426,14 @@ class Deliveries {
 	 * @param array $payload Event payload.
 	 */
 	private static function forget( $payload ) {
-		$entries = get_option( self::OPTION, array() );
-		if ( ! is_array( $entries ) || empty( $entries ) ) {
-			return;
-		}
-
-		$key = self::key_of(
-			array(
-				'event'      => (string) $payload['event'],
-				'id'         => (string) $payload['id'],
-				'variant_id' => isset( $payload['variant_id'] ) ? (string) $payload['variant_id'] : '',
+		delete_option(
+			self::OPTION_PREFIX . self::key_of(
+				array(
+					'event'      => (string) $payload['event'],
+					'id'         => (string) $payload['id'],
+					'variant_id' => isset( $payload['variant_id'] ) ? (string) $payload['variant_id'] : '',
+				)
 			)
 		);
-		if ( isset( $entries[ $key ] ) ) {
-			unset( $entries[ $key ] );
-			update_option( self::OPTION, $entries, false );
-		}
 	}
 }

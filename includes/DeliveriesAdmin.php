@@ -26,12 +26,20 @@ class DeliveriesAdmin {
 	const ACTION = 'nube360_wc_resend';
 
 	/**
+	 * The admin-post action of the "Dismiss" buttons.
+	 *
+	 * @var string
+	 */
+	const ACTION_DISMISS = 'nube360_wc_dismiss';
+
+	/**
 	 * Hooks the notice, the order box and the resend action.
 	 */
 	public function __construct() {
 		add_action( 'admin_notices', array( $this, 'render_notice' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_order_box' ) );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle_resend' ) );
+		add_action( 'admin_post_' . self::ACTION_DISMISS, array( $this, 'handle_dismiss' ) );
 	}
 
 	/**
@@ -112,7 +120,10 @@ class DeliveriesAdmin {
 						</td>
 						<td><?php echo esc_html( (string) $entry['attempts'] ); ?></td>
 						<td><?php echo esc_html( $entry['error'] ); ?></td>
-						<td><?php self::render_resend_button( array( 'key' => Deliveries::key_of( $entry ) ) ); ?></td>
+						<td>
+							<?php self::render_resend_button( array( 'key' => Deliveries::key_of( $entry ) ) ); ?>
+							<?php self::render_dismiss_button( Deliveries::key_of( $entry ) ); ?>
+						</td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -134,6 +145,22 @@ class DeliveriesAdmin {
 			<?php endforeach; ?>
 			<?php wp_nonce_field( self::ACTION, 'nube360_wc_nonce' ); ?>
 			<button type="submit" class="button"><?php esc_html_e( 'Resend', 'nube360-for-woocommerce' ); ?></button>
+		</form>
+		<?php
+	}
+
+	/**
+	 * A small form that takes an entry out of the log.
+	 *
+	 * @param string $key Key of the entry.
+	 */
+	private static function render_dismiss_button( $key ) {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_DISMISS ); ?>" />
+			<input type="hidden" name="key" value="<?php echo esc_attr( $key ); ?>" />
+			<?php wp_nonce_field( self::ACTION_DISMISS, 'nube360_wc_nonce' ); ?>
+			<button type="submit" class="button-link"><?php esc_html_e( 'Dismiss', 'nube360-for-woocommerce' ); ?></button>
 		</form>
 		<?php
 	}
@@ -204,6 +231,25 @@ class DeliveriesAdmin {
 			Deliveries::resend_order( absint( wp_unslash( $_POST['order_id'] ) ) );
 		} elseif ( isset( $_POST['key'] ) ) {
 			Deliveries::resend( sanitize_key( wp_unslash( $_POST['key'] ) ) );
+		}
+
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url( 'options-general.php?page=' . Admin::PAGE_SLUG ) );
+		exit;
+	}
+
+	/**
+	 * The "Dismiss" buttons: takes the entry out of the log and goes back.
+	 */
+	public function handle_dismiss() {
+		if ( ! self::can_manage() ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'nube360-for-woocommerce' ), '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( self::ACTION_DISMISS, 'nube360_wc_nonce' );
+
+		if ( isset( $_POST['key'] ) ) {
+			Deliveries::dismiss( sanitize_key( wp_unslash( $_POST['key'] ) ) );
 		}
 
 		$back = wp_get_referer();

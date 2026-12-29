@@ -112,7 +112,7 @@ class DeliveriesTest extends TestCase {
 		$this->assertSame( 'failed', $entries[0]['status'] );
 	}
 
-	public function test_a_failure_is_written_to_the_woocommerce_log_without_wp_debug() {
+	public function test_a_failure_is_written_to_the_woocommerce_log() {
 		$messages = array();
 		add_filter(
 			'woocommerce_logger_log_message',
@@ -254,7 +254,7 @@ class DeliveriesTest extends TestCase {
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString( 'notice-error', $html );
-		$this->assertStringContainsString( 'order.created', $html . wp_json_encode( Deliveries::entries() ) );
+		$this->assertStringContainsString( '1 notice(s) have not reached Nube360', $html );
 	}
 
 	public function test_there_is_no_notice_when_everything_was_delivered() {
@@ -267,5 +267,84 @@ class DeliveriesTest extends TestCase {
 		( new \Nube360\WooCommerce\DeliveriesAdmin() )->render_notice();
 
 		$this->assertSame( '', ob_get_clean() );
+	}
+
+	public function test_a_change_while_the_same_item_is_being_sent_is_queued_again() {
+		$payload = array( 'event' => 'stock.updated', 'id' => '55' );
+		Deliveries::enqueue( $payload );
+		$ids = \ActionScheduler::store()->query_actions( array( 'hook' => Deliveries::HOOK, 'status' => \ActionScheduler_Store::STATUS_PENDING ) );
+		\ActionScheduler::store()->log_execution( $ids[0] ); // In progress: the ERP may have read the item already.
+
+		Deliveries::enqueue( $payload );
+
+		$this->assertCount( 1, $this->queued_events(), 'The new change waits in the queue; the in-progress send does not cover it.' );
+	}
+
+	public function test_a_pending_retry_is_not_queued_again_for_the_same_item() {
+		$payload = array( 'event' => 'stock.updated', 'id' => '55' );
+		$this->erp_down();
+		Deliveries::enqueue( $payload );
+		$this->run_queued_events();
+		$this->assertSame( 2, $this->queued_events()[0]['args'][1] );
+
+		Deliveries::enqueue( $payload );
+		Deliveries::enqueue( $payload );
+
+		$queued = $this->queued_events();
+		$this->assertCount( 1, $queued, 'Only the retry that is already waiting.' );
+		$this->assertSame( 2, $queued[0]['args'][1] );
+	}
+
+	public function test_resending_while_a_retry_is_waiting_does_not_start_another_chain() {
+		$order = $this->new_order();
+		$this->erp_down();
+		do_action( 'woocommerce_checkout_order_processed', $order->get_id(), array(), $order );
+		$this->run_queued_events();
+
+		Deliveries::resend_order( $order->get_id() );
+		Deliveries::resend( Deliveries::key_of( Deliveries::entries()[0] ) );
+
+		$this->assertCount( 1, $this->queued_events() );
+	}
+
+	public function test_a_dismissed_entry_leaves_the_log_and_cancels_its_retries() {
+		$order = $this->new_order();
+		$this->erp_down();
+		do_action( 'woocommerce_checkout_order_processed', $order->get_id(), array(), $order );
+		$this->run_queued_events();
+		$key = Deliveries::key_of( Deliveries::entries()[0] );
+
+		Deliveries::dismiss( $key );
+
+		$this->assertSame( array(), Deliveries::entries() );
+		$this->assertSame( array(), $this->queued_events() );
+		$this->assertSame( 'failed', $this->status_of( $order->get_id() ), 'The order keeps showing that Nube360 did not get it.' );
+	}
+
+	public function test_the_log_entries_are_independent_options() {
+		$this->erp_down();
+		Deliveries::enqueue( array( 'event' => 'stock.updated', 'id' => '1' ) );
+		Deliveries::enqueue( array( 'event' => 'stock.updated', 'id' => '2' ) );
+		$this->run_queued_events();
+		$this->assertCount( 2, Deliveries::entries() );
+
+		delete_option( Deliveries::OPTION_PREFIX . Deliveries::key_of( Deliveries::entries()[0] ) );
+
+		$this->assertCount( 1, Deliveries::entries(), 'Removing one entry does not touch the other.' );
+	}
+
+	public function test_uninstalling_removes_the_log_and_the_queued_events() {
+		$this->erp_down();
+		Deliveries::enqueue( array( 'event' => 'stock.updated', 'id' => '1' ) );
+		$this->run_queued_events();
+		$this->assertNotEmpty( Deliveries::entries() );
+
+		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+			define( 'WP_UNINSTALL_PLUGIN', 'nube360-for-woocommerce/nube360-for-woocommerce.php' );
+		}
+		include dirname( __DIR__, 2 ) . '/uninstall.php';
+
+		$this->assertSame( array(), Deliveries::entries() );
+		$this->assertSame( array(), $this->queued_events() );
 	}
 }

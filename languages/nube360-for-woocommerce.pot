@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T02:45:30+00:00\n"
+"POT-Creation-Date: 2026-12-29T15:54:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: nube360-for-woocommerce\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: nube360-for-woocommerce.php
 #: includes/Admin.php:71
 #: includes/Admin.php:72
-#: includes/DeliveriesAdmin.php:152
+#: includes/DeliveriesAdmin.php:179
 #: includes/TaxId.php:242
 msgid "Nube360"
 msgstr ""
@@ -273,81 +273,90 @@ msgstr ""
 msgid "The category does not exist."
 msgstr ""
 
-#: includes/Deliveries.php:146
+#: includes/Deliveries.php:189
 msgid "No answer from Nube360."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:66
+#: includes/Deliveries.php:276
+msgid "Dismissed from the log."
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:74
 msgid "Nube360 for WooCommerce:"
 msgstr ""
 
 #. translators: 1: number of events that Nube360 has not received, 2: number of them that ran out of attempts
-#: includes/DeliveriesAdmin.php:70
+#: includes/DeliveriesAdmin.php:78
 #, php-format
 msgid "%1$d notice(s) have not reached Nube360 (%2$d out of attempts). Orders and stock changes may be missing there."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:76
+#: includes/DeliveriesAdmin.php:84
 msgid "View the log"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:92
+#: includes/DeliveriesAdmin.php:100
 msgid "Notices not delivered to Nube360"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:93
+#: includes/DeliveriesAdmin.php:101
 msgid "Each notice is retried automatically; the ones out of attempts need to be resent by hand. They leave this list when Nube360 receives them."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:97
+#: includes/DeliveriesAdmin.php:105
 msgid "Event"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:98
+#: includes/DeliveriesAdmin.php:106
 msgid "Id"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:99
+#: includes/DeliveriesAdmin.php:107
 msgid "Status"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:100
+#: includes/DeliveriesAdmin.php:108
 msgid "Attempts"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:101
+#: includes/DeliveriesAdmin.php:109
 msgid "Last error"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:111
+#: includes/DeliveriesAdmin.php:119
 msgid "Failed"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:111
+#: includes/DeliveriesAdmin.php:119
 msgid "Retrying"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:136
+#: includes/DeliveriesAdmin.php:147
 msgid "Resend"
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:172
+#: includes/DeliveriesAdmin.php:163
+msgid "Dismiss"
+msgstr ""
+
+#: includes/DeliveriesAdmin.php:199
 msgid "Pending: waiting to be sent to Nube360."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:173
+#: includes/DeliveriesAdmin.php:200
 msgid "Sent to Nube360."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:174
+#: includes/DeliveriesAdmin.php:201
 msgid "Failed: Nube360 did not receive this order."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:178
+#: includes/DeliveriesAdmin.php:205
 msgid "This order was not sent to Nube360."
 msgstr ""
 
-#: includes/DeliveriesAdmin.php:198
+#: includes/DeliveriesAdmin.php:225
+#: includes/DeliveriesAdmin.php:246
 msgid "You do not have permission to do this."
 msgstr ""
 

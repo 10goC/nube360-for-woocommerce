@@ -29,6 +29,7 @@ class WebhooksTest extends TestCase {
 				return 'nube360_url' === $name ? 'https://erp.test/nube360/acme/' : ( 'nube360_api_key' === $name ? 'k3y' : $default );
 			}
 		);
+		Functions\when( 'delete_option' )->justReturn( true );
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
 		// Without Action Scheduler (not loaded in unit tests) an event is sent right away.
 		Functions\when( 'wc_get_order' )->justReturn( false );
